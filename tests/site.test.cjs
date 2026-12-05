@@ -134,6 +134,27 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
   await page.waitForSelector('#home-hero-reel video', { timeout: 5000 });
   const heroPlaying = await page.waitForFunction(() => { const v = document.querySelector('#home-hero-reel video'); return v && v.currentTime > 0.2 && !v.paused; }, null, { timeout: 8000 }).then(() => true).catch(() => false);
   ok(heroPlaying, 'hero reel (video file) plays silently by itself');
+  await page.click('#home-hero-reel .vpause');
+  ok(await page.evaluate(() => document.querySelector('#home-hero-reel video').paused), 'hero pause button pauses it');
+  await page.evaluate(() => document.querySelector('#home-rail .rail').scrollIntoView());
+  await page.waitForSelector('#home-rail video', { timeout: 5000 });
+  await page.waitForTimeout(1200);
+  ok(await page.evaluate(() => [...document.querySelectorAll('#home-rail video')].every((v) => v.paused && v.currentTime === 0)), 'other video reels wait for their play button');
+  await page.click('#home-rail .vplay');
+  ok(await page.waitForFunction(() => { const v = document.querySelector('#home-rail video'); return v && !v.paused; }, null, { timeout: 5000 }).then(() => true).catch(() => false), 'play button starts the reel');
+  await page.evaluate(() => document.querySelector('#home-rail video').pause());
+  await page.evaluate(() => document.querySelector('#wish-sky').scrollIntoView());
+  await page.click('#wish-shoot');
+  await page.waitForSelector('#wish-stage .wish-card.open', { timeout: 4000 });
+  const first = await page.textContent('#wish-stage .wish-card h3');
+  await page.waitForTimeout(600);
+  await page.click('#wish-stage', { position: { x: 10, y: 10 } });
+  await page.waitForFunction((t) => { const c = document.querySelectorAll('#wish-stage .wish-card.open'); return c.length && c[c.length - 1].querySelector('h3').textContent !== t; }, first, { timeout: 4000 });
+  ok((await page.textContent('#wish-count')).includes('2 stars'), 'shoot a star: each star reveals a new story, shoot or service');
+  await page.evaluate(() => document.querySelector('.counts').scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(1500);
+  ok(await page.evaluate(() => [...document.querySelectorAll('[data-count]')].map((b) => b.textContent).join(',')) === '2,9,8,1', 'counters count up to the real numbers');
+  ok(await page.evaluate(() => document.querySelectorAll('#home-band span').length >= 10 && document.querySelectorAll('[data-drag]').length === 3), 'band and draggable stickers render');
   await page.evaluate(() => document.querySelector('#home-rail .rail').scrollIntoView());
   await page.waitForSelector('#home-rail iframe[data-ig]', { timeout: 5000 }).catch(() => null);
   const src = await page.getAttribute('#home-rail iframe[data-ig]', 'src');
@@ -214,7 +235,7 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
   await p2.fill('[name=city]', 'Hyd'); await p2.fill('[name=cv_link]', 'https://drive.google.com/x'); await p2.check('[name=consent]');
   await p2.click('button[type=submit]');
   await p2.waitForSelector('.status.err');
-  ok((await p2.textContent('.status.err')).includes('not connected'), 'explains when the Sheet is not connected yet');
+  ok((await p2.textContent('.status.err')).includes('aren’t live'), 'explains when the Sheet is not connected yet');
 
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();

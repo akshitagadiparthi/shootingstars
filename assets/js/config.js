@@ -7,6 +7,11 @@
  * WHATSAPP  Business WhatsApp number in international format, digits only
  *           (e.g. "919876543210"). Leave empty to hide WhatsApp buttons.
  * EMAIL     Public enquiries address shown on Contact and used as a fallback.
+ * HERO_VIDEO The reel that plays by itself at the top of the home page.
+ *           Instagram does not allow its player to start on its own, so this
+ *           must be an MP4 file. Put it at assets/reels/hero.mp4 (see
+ *           assets/reels/README.md). Until the file exists, the home page shows
+ *           the first featured Instagram reel with a play button instead.
  */
 window.SS_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycby7Z5wXNlRXPAhnOtiqM_Pd0w0Q0BaTpTzPhWzUjFV3yC680aqfsvCJnjWRwZ9k9iYzEQ/exec',
@@ -15,6 +20,8 @@ window.SS_CONFIG = {
   INSTAGRAM_FILMS: 'https://www.instagram.com/shootingstars_films/',
   INSTAGRAM_LABS: 'https://www.instagram.com/shootingstars_marketinglabs/',
   COMPANY: 'Shooting Stars Media Pvt. Ltd.',
+  HERO_VIDEO: 'assets/reels/hero.mp4',
+  HERO_POSTER: 'assets/reels/hero.jpg',
   // How long the browser keeps live content (reels, packages, jobs) before asking again.
   CONTENT_CACHE_MINUTES: 5
 };

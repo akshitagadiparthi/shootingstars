@@ -39,6 +39,20 @@
     const dots = DOTS.filter((_, i) => (i + seed) % 3 !== 0).map(([x, y]) => `<i style="left:${x}%;top:${y}%"></i>`).join('');
     return `<div class="ill" style="--t:${t[0]};--t2:${t[1]}" role="img" aria-label="${SS.esc(label || theme)}">${dots}<b></b><svg class="icon" viewBox="0 0 64 64" aria-hidden="true">${P[theme] || P.rocket}</svg></div>`;
   };
+
+  /* Tiny product mockups for the service cards: each one shows the work, not a label. */
+  const M = {
+    'Brand Identity': `<div class="m-brand"><b>Aa</b><div class="sw"><i style="background:#111114"></i><i style="background:#6b5ce7"></i><i style="background:#f6f4ef"></i><i style="background:#c0446f"></i></div><span>Primary · Secondary · Accent</span></div>`,
+    'Social Media': `<div class="m-feed"><div class="hd"><i></i><b>yourbrand</b><span>Follow</span></div><div class="gr"><i></i><i></i><i class="hot"></i><i></i><i></i><i></i></div><div class="ft">♥ 2,481 · Reel of the week</div></div>`,
+    'Websites': `<div class="m-web"><div class="bar"><i></i><i></i><i></i><span>yourbrand.com</span></div><div class="pg"><b></b><i></i><i></i><em>Book now</em></div><div class="score"><b>98</b><span>Speed</span></div></div>`,
+    'Performance Marketing': `<div class="m-ads"><div class="kpi"><span>ROAS</span><b>4.2×</b></div><div class="bars"><i style="height:30%"></i><i style="height:42%"></i><i style="height:38%"></i><i style="height:60%"></i><i style="height:74%"></i><i style="height:92%"></i></div></div>`,
+    'Lead Generation & Calling': `<div class="m-leads"><div class="row1"><b>New lead</b><span>2 min ago</span></div><div class="row1 ok"><b>Called back</b><span>✓ 7:42 PM</span></div><div class="row1"><b>Meeting booked</b><span>Thu 11:00</span></div></div>`,
+    'Content Production': `<div class="m-video"><span class="rec">● REC 00:42</span><div class="tl"><i style="flex:3"></i><i style="flex:2"></i><i style="flex:4"></i><i style="flex:1"></i></div><div class="tl a"><i style="flex:5"></i><i style="flex:5"></i></div></div>`,
+    'E-commerce Onboarding': `<div class="m-shop"><div class="img"></div><div><b>Linen shirt</b><span>₹1,899</span><em>Add to cart</em></div></div>`,
+    'Print & Brochures': `<div class="m-print"><i></i><i></i><i></i></div>`,
+    'Growth Strategy': `<div class="m-growth"><svg viewBox="0 0 120 60" preserveAspectRatio="none"><path class="ar" d="M0 52 L20 46 L40 48 L60 34 L80 30 L100 16 L120 8 L120 60 L0 60Z"/><path d="M0 52 L20 46 L40 48 L60 34 L80 30 L100 16 L120 8"/></svg><span>Enquiries · last 6 months</span></div>`
+  };
+  SS.mock = (name) => M[name] ? `<div class="mock" aria-hidden="true">${M[name]}</div>` : '';
   SS.illFor = {
     project: { 'healthcare-brand-presence': 'healthcare', 'retail-store-launch': 'store', 'consumer-product-campaign': 'product', 'sports-league-coverage': 'sports', 'b2b-brand-storytelling': 'factory', 'mvp-product-launch': 'rocket' },
     service: { 'Brand Identity': 'pen', 'Social Media': 'social', 'Websites': 'browser', 'Performance Marketing': 'chart', 'Lead Generation & Calling': 'phone', 'Growth Strategy': 'growth', 'Content Production': 'camera', 'E-commerce Onboarding': 'product', 'Print & Brochures': 'pen' },

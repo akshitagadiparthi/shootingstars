@@ -17,7 +17,7 @@
 
   /* ---------- shared blocks ---------- */
   function servicesGrid(el, limit) {
-    el.innerHTML = D.services.slice(0, limit || D.services.length).map((s, i) => `<a class="card card-link reveal" href="service.html?s=${s.slug}"><span class="eyebrow">Service / ${String(i + 1).padStart(2, '0')}</span><h3>${esc(s.name)}</h3><p>${esc(s.intro)}</p><span class="arrow">Explore ↗</span></a>`).join('');
+    el.innerHTML = D.services.slice(0, limit || D.services.length).map((s, i) => `<a class="card card-link reveal svc-card" href="service.html?s=${s.slug}">${SS.mock(s.name)}<span class="eyebrow">Service / ${String(i + 1).padStart(2, '0')}</span><h3>${esc(s.name)}</h3><p>${esc(s.intro)}</p><span class="arrow">Explore ↗</span></a>`).join('');
   }
   function industriesGrid(el) {
     el.innerHTML = D.industries.map((s, i) => `<a class="card card-link reveal" href="industry.html?i=${s.slug}"><span class="eyebrow">Industry / ${String(i + 1).padStart(2, '0')}</span><h3>${esc(s.name)}</h3><p>${esc(s.intro)}</p><span class="arrow">Explore industry ↗</span></a>`).join('');
@@ -63,8 +63,8 @@
     let cat = null;
     const modes = root.querySelector('[data-modes]'), tabs = root.querySelector('[data-tabs]'), grid = root.querySelector('[data-grid]');
     const copy = {
-      instant: ['INSTANT / SOCIAL-FIRST', 'Big moments. Fast content.', 'Instant coverage for events, weddings, business launches and sports leagues. Package prices start from the indicated amount; the final quote is customised.'],
-      professional: ['PROFESSIONAL / HIGH-END CAMERAS', 'Every frame, considered.', 'Professional camera production for premium commercial work, events and wedding films. Camera, crew, post-production and pricing are quoted to your brief.']
+      instant: ['INSTANT / SOCIAL-FIRST', 'Big moments. Fast content.', 'Starting prices. Final quote depends on the brief.'],
+      professional: ['PROFESSIONAL / HIGH-END CAMERAS', 'Every frame, considered.', 'Cinema cameras, crew and edit. Quoted to your brief.']
     };
     function draw() {
       const cats = Object.keys(packages[mode] || {});
@@ -91,10 +91,135 @@
     draw();
   }
 
+
+
+  /* ---------- home: the bits with personality ---------- */
+  function homeCharacter() {
+    const reduce = SS.reduce;
+    // 1. the tilted band of what we make
+    const words = ['Reels', 'Store launches', 'Brand films', 'Websites', 'Weddings', 'Ads that sell', 'Match days', 'Identities', 'Product shoots', 'Growth plans'];
+    const one = words.map((w, i) => `<span>${i % 2 ? `<em>${esc(w)}</em>` : esc(w)}${SS.star}</span>`).join('');
+    $('home-band').innerHTML = one + one;
+
+    // 2. stickers you can drag around the phone
+    SS.$$('[data-drag]').forEach((el) => {
+      let sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
+      el.addEventListener('pointerdown', (e) => {
+        el.setPointerCapture(e.pointerId); el.classList.add('dragging'); moved = false;
+        sx = e.clientX; sy = e.clientY;
+        ox = parseFloat(el.dataset.x || 0); oy = parseFloat(el.dataset.y || 0);
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!el.classList.contains('dragging')) return;
+        const x = ox + e.clientX - sx, y = oy + e.clientY - sy;
+        if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 3) moved = true;
+        el.dataset.cx = x; el.dataset.cy = y;
+        el.style.translate = `${x}px ${y}px`;
+      });
+      const drop = (e) => {
+        if (!el.classList.contains('dragging')) return;
+        el.classList.remove('dragging');
+        el.dataset.x = el.dataset.cx || el.dataset.x || 0; el.dataset.y = el.dataset.cy || el.dataset.y || 0;
+        const r = el.getBoundingClientRect();
+        if (moved) SS.burst(r.left + r.width / 2, r.top + r.height / 2, 16);
+        document.querySelector('.scribble')?.classList.add('done');
+      };
+      el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
+    });
+
+    // 3. the giant STOP: letters fill in and a star tears through as it scrolls past
+    const giant = document.querySelector('.giant');
+    // 4. the journey: a star travels the path as you scroll
+    const journey = $('journey');
+    // 5. honest counters
+    const counts = SS.$$('[data-count]');
+    if (reduce || !('IntersectionObserver' in window)) {
+      if (giant) giant.classList.add('lit');
+      if (journey) journey.style.setProperty('--p', 1);
+      counts.forEach((b) => { b.textContent = b.dataset.count; });
+      return;
+    }
+    const seen = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      seen.unobserve(e.target);
+      if (e.target === giant) {
+        giant.classList.add('lit');
+        const r = giant.getBoundingClientRect();
+        setTimeout(() => SS.flyStar(r.right - r.width * 0.12, r.top + r.height * 0.35, null, { n: 60, dur: 800, dx: 420, dy: 260 }), 500);
+      } else {
+        const b = e.target, n = +b.dataset.count, t0 = performance.now();
+        const tick = (t) => { const p = Math.min(1, (t - t0) / 900); b.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); else { const r = b.getBoundingClientRect(); SS.burst(r.right, r.top + 8, 10); } };
+        requestAnimationFrame(tick);
+      }
+    }), { threshold: 0.5 });
+    if (giant) seen.observe(giant);
+    counts.forEach((b) => seen.observe(b));
+    if (journey) {
+      const steps = SS.$$('li', journey);
+      const onScroll = () => {
+        const r = journey.getBoundingClientRect(), vh = innerHeight;
+        const p = Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (vh * 0.6)));
+        journey.style.setProperty('--p', p.toFixed(3));
+        steps.forEach((li, k) => li.classList.toggle('on', p >= (k + 0.5) / steps.length));
+      };
+      addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    }
+  }
+
+  /* ---------- Shoot a star (home) ----------
+   * Each star reveals the next card from a shuffled deck of marketing
+   * stories, shoots and services.
+   */
+  function wishDeck(reels) {
+    const sky = $('wish-sky'), stage = $('wish-stage'), btn = $('wish-shoot'), count = $('wish-count');
+    if (!sky) return;
+    const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const OCC = Object.fromEntries(D.occasions.map((o) => [o.reelCategory, o]));
+    const stories = shuffle(D.projects).map((p) => ({ kind: 'Story', k: 'var(--sky)', theme: SS.illFor.project[p.slug] || 'rocket', title: p.title, line: p.desc, href: 'project.html?p=' + p.slug, go: 'Read the story' }));
+    const services = shuffle(D.services).map((x) => ({ kind: 'Service', k: 'var(--violet)', theme: SS.illFor.service[x.name] || 'pen', mock: x.name, title: x.name, line: x.intro, href: 'service.html?s=' + x.slug, go: 'Explore' }));
+    const shoots = shuffle(reels).map((r) => { const o = OCC[r.category]; return { kind: 'Shoot', k: 'var(--rose)', theme: (o && SS.illFor.occasion[o.slug]) || 'clapper', title: r.chapter || r.title || 'Shooting Stars Films', line: o ? o.name : 'Shot by Shooting Stars Films', reel: r, go: '▶ Watch' }; });
+    const deck = [];
+    for (let i = 0; i < Math.max(stories.length, services.length, shoots.length); i++) [stories[i], shoots[i], services[i]].forEach((x) => { if (x) deck.push(x); });
+    let i = 0, busy = false, seen = 0;
+    count.textContent = '';
+    function card(x) {
+      const el = document.createElement('article');
+      el.className = 'wish-card';
+      el.style.setProperty('--k', x.k);
+      el.innerHTML = (x.mock && SS.mock(x.mock) || SS.ill(x.theme, x.title)) + `<div class="body"><span class="kind">${SS.star}${esc(x.kind)}</span><h3>${esc(x.title)}</h3><p>${esc(x.line || '')}</p>` +
+        (x.reel ? `<button class="btn btn-ghost btn-sm go" type="button">${esc(x.go)}</button>` : `<a class="btn btn-ghost btn-sm go" href="${x.href}">${esc(x.go)} ↗</a>`) + '</div>';
+      if (x.reel) el.querySelector('.go').addEventListener('click', () => SS.openStory(reels, reels.indexOf(x.reel)));
+      return el;
+    }
+    function shoot() {
+      if (busy || !deck.length) return;
+      busy = true;
+      const x = deck[i % deck.length]; i++;
+      const old = stage.querySelector('.wish-card, .wish-hint');
+      if (old) { old.classList.add('gone'); setTimeout(() => old.remove(), 260); }
+      const el = card(x);
+      el.style.visibility = 'hidden';
+      stage.append(el);
+      const r = el.getBoundingClientRect();
+      const bx = r.width * 0.5, by = 28;
+      el.style.setProperty('--bx', bx + 'px'); el.style.setProperty('--by', by + 'px');
+      SS.flyStar(r.left + bx, r.top + by, () => {
+        el.style.visibility = '';
+        requestAnimationFrame(() => el.classList.add('open'));
+        seen++;
+        count.textContent = seen + (seen === 1 ? ' star' : ' stars') + ' caught';
+        setTimeout(() => { busy = false; }, 450);
+      }, { n: 54, dur: 620 });
+    }
+    btn.addEventListener('click', (e) => { e.stopPropagation(); shoot(); });
+    sky.addEventListener('click', (e) => { if (!e.target.closest('.wish-card, .wish-copy')) shoot(); });
+  }
+
   /* ---------- pages ---------- */
   const pages = {
     home() {
       $('home-industries').innerHTML = marqueeHTML(D.industries.map((i) => i.name));
+      homeCharacter();
       $('home-labs-chips').innerHTML = D.services.slice(0, 6).map((s) => `<a class="chip" href="service.html?s=${s.slug}">${esc(s.name)}</a>`).join('');
       $('home-films-chips').innerHTML = D.occasions.slice(0, 6).map((o) => `<a class="chip" href="shoot.html?t=${o.slug}">${esc(o.name)}</a>`).join('');
       SS.content().then((c) => {
@@ -102,6 +227,7 @@
         SS.renderHeroReel($('home-hero-reel'), c.reels);
         $('home-watch').addEventListener('click', () => SS.openStory(SS.visibleReels(c.reels), 0));
         $('home-watch').hidden = !list.length;
+        wishDeck(SS.visibleReels(c.reels));
       });
     },
     labs() {
@@ -177,8 +303,8 @@
       $('prj-title').textContent = p.title;
       $('prj-lead').textContent = p.industry + ' · ' + p.desc;
       $('prj-art').outerHTML = SS.ill(SS.illFor.project[p.slug] || 'rocket', p.title).replace('class="ill"', 'class="ill wide"');
-      $('prj-lab').textContent = p.type === 'films' ? 'Not included in this illustrative Films-only project.' : 'Creative strategy, messaging, channels and campaign planning as relevant to the brief.';
-      $('prj-film').textContent = p.type === 'labs' ? 'Production only if included in the agreed scope.' : 'Shoot planning, capture and editing in the agreed Instant or Professional format.';
+      $('prj-lab').textContent = p.type === 'films' ? 'Not part of this project.' : 'Strategy, messaging, channels.';
+      $('prj-film').textContent = p.type === 'labs' ? 'Not part of this project.' : 'Planning, shoot, edit.';
       $('prj-tags').innerHTML = p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join(' ');
       const more = D.projects.filter((x) => x !== p).slice(0, 3);
       $('prj-more').innerHTML = more.map((x) => `<a class="card card-link" href="project.html?p=${x.slug}"><span class="eyebrow">${esc(x.industry)}</span><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p></a>`).join('');
@@ -203,8 +329,8 @@
       SS.content().then((c) => {
         const live = (c.jobs || []).filter((j) => j.active === true || String(j.active).toUpperCase() === 'TRUE');
         const list = live.length ? live : D.jobs;
-        $('jobs-note').textContent = live.length ? '' : 'Example roles — current openings are published here once approved by the hiring team.';
-        $('jobs').innerHTML = list.map((j) => `<article class="card stack reveal" style="gap:12px"><span class="eyebrow">${live.length ? esc([j.location, j.type].filter(Boolean).join(' · ') || 'Open role') : 'Example role / not a live vacancy'}</span><h3>${esc(j.title)}</h3><p>${esc(j.description || '')}</p><a class="arrow link" href="apply.html?role=${encodeURIComponent(j.title)}" style="align-self:flex-start">Apply ↗</a></article>`).join('');
+        $('jobs-note').textContent = live.length ? '' : 'Sample roles. Openings coming soon.';
+        $('jobs').innerHTML = list.map((j) => `<article class="card stack reveal" style="gap:12px"><span class="eyebrow">${live.length ? esc([j.location, j.type].filter(Boolean).join(' · ') || 'Open role') : 'Sample role'}</span><h3>${esc(j.title)}</h3><p>${esc(j.description || '')}</p><a class="arrow link" href="apply.html?role=${encodeURIComponent(j.title)}" style="align-self:flex-start">Apply ↗</a></article>`).join('');
         SS.reveal($('jobs'));
       });
     },

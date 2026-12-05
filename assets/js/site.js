@@ -46,7 +46,7 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="wrap">
       <a class="brand${intro ? ' intro' : ''}" href="index.html" aria-label="Shooting Stars Media, home">
-        <img src="assets/brand/logo-horizontal-white.svg" alt="" width="220" height="30">
+        <img src="assets/brand/logo-horizontal-black.svg" alt="" width="220" height="30">
         <span class="brand-media">MEDIA</span>
       </a>
       <nav class="nav" aria-label="Main">
@@ -68,7 +68,7 @@
   menu.setAttribute('aria-label', 'Menu');
   menu.innerHTML = `
     <div class="top">
-      <img src="assets/brand/logo-horizontal-white.svg" alt="Shooting Stars" style="height:26px;width:auto">
+      <img src="assets/brand/logo-horizontal-black.svg" alt="Shooting Stars" style="height:26px;width:auto">
       <button class="menu-btn" type="button" aria-label="Close menu" style="display:inline-flex">✕</button>
     </div>
     ${nav.map(([h, t]) => `<a class="big" href="${h}">${t}</a>`).join('')}
@@ -91,9 +91,10 @@
   footer.className = 'site-footer';
   footer.innerHTML = `
     <div class="wrap">
+      <div class="endnote"><p class="h2">You made it to the end. <span class="chrome">Make a wish.</span></p><button class="btn btn-ghost" type="button" data-endwish>${SS.star} Make a wish</button></div>
       <div class="cols">
         <div class="stack">
-          <img src="assets/brand/logo-stacked-media-white.svg" alt="Shooting Stars Media" style="width:190px">
+          <img src="assets/brand/logo-stacked-media-black.svg" alt="Shooting Stars Media" style="width:190px">
           <p class="muted small">Strategy + production, under one roof.</p>
           <div class="row">
             <a class="btn btn-ghost btn-sm" href="${C.INSTAGRAM_FILMS}" target="_blank" rel="noopener">Instagram · Films</a>
@@ -107,6 +108,10 @@
       <div class="legal"><span>© ${year} ${SS.esc(C.COMPANY || 'Shooting Stars Media')}</span><span><a href="privacy.html">Privacy</a></span></div>
     </div>`;
   document.body.append(footer);
+  footer.querySelector('[data-endwish]').addEventListener('click', (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    SS.flyStar(r.left + r.width / 2, r.top + 4, () => { if (SS.shower) SS.shower(); SS.toast('Wish sent. We’re on it.'); }, { n: 70, dur: 700 });
+  });
 
   if (!['enquiry', 'proposal', 'apply', 'network'].includes(page)) {
     const dock = document.createElement('div');
@@ -172,12 +177,10 @@
 
   /* ---------- reveal on scroll ---------- */
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
-  SS.reveal = (root = document) => SS.$$('.reveal:not(.in)', root).forEach((el) => (io ? io.observe(el) : el.classList.add('in')));
 
-  /* ---------- the night sky ----------
-   * Three layers of twinkling stars that drift with scroll, plus a steady
-   * stream of shooting stars (some silver, some softly coloured) and the
-   * occasional little shower.
+  /* ---------- the sky ----------
+   * A light page with a few faint stars that drift with scroll, and an
+   * unhurried stream of ink shooting stars with a touch of colour in the tail.
    */
   const sky = document.createElement('canvas');
   sky.id = 'ss-sky'; sky.setAttribute('aria-hidden', 'true');
@@ -187,7 +190,8 @@
   document.body.append(fx);
   const sctx = sky.getContext('2d');
   const fctx = fx.getContext('2d');
-  const TINTS = ['255,255,255', '255,255,255', '255,255,255', '169,150,255', '124,203,255', '255,148,184', '130,230,198'];
+  const INK = '24,25,38';
+  const TINTS = [INK, INK, '107,92,231', '43,128,189', '192,68,111', '34,144,109'];
   let W = 0, H = 0, DPR = 1, stars = [], meteors = [], particles = [], nextMeteor = 0, nextShower = 0, running = false, scrollY0 = window.scrollY;
 
   function size() {
@@ -195,10 +199,10 @@
     W = document.documentElement.clientWidth; H = window.innerHeight;
     [sky, fx].forEach((c) => { c.width = W * DPR; c.height = H * DPR; c.style.width = '100%'; c.style.height = '100%'; });
     sctx.setTransform(DPR, 0, 0, DPR, 0, 0); fctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const n = Math.round((W * H) / 5200);
+    const n = Math.round((W * H) / 14000);
     stars = Array.from({ length: n }, () => {
       const layer = Math.random() < 0.6 ? 0 : Math.random() < 0.75 ? 1 : 2; // far, mid, near
-      const tint = Math.random() < 0.12 ? TINTS[3 + Math.floor(Math.random() * 4)] : '233,236,241';
+      const tint = Math.random() < 0.15 ? TINTS[2 + Math.floor(Math.random() * 4)] : INK;
       return { x: Math.random() * W, y: Math.random() * H, r: [0.5, 0.9, 1.4][layer] * (0.7 + Math.random() * 0.6), layer, tint, p: Math.random() * Math.PI * 2, s: 0.4 + Math.random() * 1.2, sparkle: layer === 2 && Math.random() < 0.35 };
     });
     if (reduce) drawSky(0);
@@ -229,7 +233,7 @@
       const a = reduce ? 0.6 : 0.3 + 0.7 * Math.abs(Math.sin(s.p + t * 0.0006 * s.s));
       // parallax: nearer stars drift further as you scroll
       let y = (s.y - sy * [0.02, 0.06, 0.12][s.layer]) % H; if (y < 0) y += H;
-      sctx.fillStyle = `rgba(${s.tint},${a * [0.6, 0.8, 0.95][s.layer]})`;
+      sctx.fillStyle = `rgba(${s.tint},${a * [0.10, 0.16, 0.24][s.layer]})`;
       if (s.sparkle) star4(sctx, s.x, y, s.r * 2.6 * (0.6 + a * 0.6));
       else { sctx.beginPath(); sctx.arc(s.x, y, s.r, 0, Math.PI * 2); sctx.fill(); }
     }
@@ -240,26 +244,47 @@
       const sp = Math.hypot(m.vx, m.vy);
       const tx = m.x - (m.vx / sp) * m.len, ty = m.y - (m.vy / sp) * m.len;
       const g = sctx.createLinearGradient(m.x, m.y, tx, ty);
-      g.addColorStop(0, `rgba(255,255,255,${0.95 * fade})`);
-      g.addColorStop(0.12, `rgba(${m.tint},${0.75 * fade})`);
+      g.addColorStop(0, `rgba(${INK},${0.8 * fade})`);
+      g.addColorStop(0.15, `rgba(${m.tint},${0.45 * fade})`);
       g.addColorStop(1, `rgba(${m.tint},0)`);
       sctx.strokeStyle = g; sctx.lineWidth = m.w; sctx.lineCap = 'round';
       sctx.beginPath(); sctx.moveTo(m.x, m.y); sctx.lineTo(tx, ty); sctx.stroke();
-      sctx.fillStyle = `rgba(255,255,255,${fade})`;
-      sctx.shadowColor = `rgba(${m.tint},${fade})`; sctx.shadowBlur = 12;
+      sctx.fillStyle = `rgba(${INK},${0.9 * fade})`;
+      sctx.shadowColor = `rgba(${m.tint},${0.8 * fade})`; sctx.shadowBlur = 10;
       sctx.beginPath(); sctx.arc(m.x, m.y, m.w * 1.1, 0, Math.PI * 2); sctx.fill();
       sctx.shadowBlur = 0;
       if (m.life > m.max || m.x < -400 || m.y > H + 400) meteors.splice(i, 1);
     }
   }
 
+  // stars flying to a point on the page (see SS.flyStar)
+  const guided = [];
+  function drawGuided(now) {
+    for (let i = guided.length - 1; i >= 0; i--) {
+      const g = guided[i];
+      const p = Math.min(1, (now - g.t0) / g.dur), e = p * p * (1.6 - 0.6 * p); // gathers speed, then lands
+      const x = g.x0 + (g.x1 - g.x0) * e, y = g.y0 + (g.y1 - g.y0) * e;
+      const dx = g.x1 - g.x0, dy = g.y1 - g.y0, d = Math.hypot(dx, dy) || 1;
+      const len = Math.min(170, d * e);
+      const tx = x - (dx / d) * len, ty = y - (dy / d) * len;
+      const grad = fctx.createLinearGradient(x, y, tx, ty);
+      grad.addColorStop(0, `rgba(${INK},.9)`); grad.addColorStop(0.2, `rgba(${g.tint},.55)`); grad.addColorStop(1, `rgba(${g.tint},0)`);
+      fctx.strokeStyle = grad; fctx.lineWidth = 2.2; fctx.lineCap = 'round';
+      fctx.beginPath(); fctx.moveTo(x, y); fctx.lineTo(tx, ty); fctx.stroke();
+      fctx.fillStyle = `rgba(${INK},.95)`; fctx.shadowColor = `rgba(${g.tint},.9)`; fctx.shadowBlur = 14;
+      fctx.beginPath(); fctx.arc(x, y, 2.6, 0, Math.PI * 2); fctx.fill(); fctx.shadowBlur = 0;
+      if (p >= 1) { guided.splice(i, 1); SS.burst(g.x1, g.y1, g.n, g.tint); if (g.done) g.done(); }
+    }
+  }
+
   function drawFx() {
     fctx.clearRect(0, 0, W, H);
+    drawGuided(performance.now());
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx; p.y += p.vy; p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.life++;
       const a = Math.max(0, 1 - p.life / p.max);
-      const c = p.tint || '240,242,246';
+      const c = p.tint || INK;
       if (p.line) {
         fctx.strokeStyle = `rgba(${c},${a})`; fctx.lineWidth = p.r; fctx.lineCap = 'round';
         fctx.beginPath(); fctx.moveTo(p.x, p.y); fctx.lineTo(p.x - p.vx * 4, p.y - p.vy * 4); fctx.stroke();
@@ -275,10 +300,10 @@
 
   function loop(t) {
     if (document.hidden) { running = false; return; }
-    if (t > nextMeteor) { spawnMeteor(); nextMeteor = t + 450 + Math.random() * 1300; }
+    if (t > nextMeteor) { spawnMeteor(); nextMeteor = t + 1800 + Math.random() * 2600; }
     if (t > nextShower) { // every so often, a little cluster
       if (nextShower) { const n = 3 + Math.floor(Math.random() * 3); for (let k = 0; k < n; k++) setTimeout(() => spawnMeteor({ fast: true }), k * 140); }
-      nextShower = t + 9000 + Math.random() * 9000;
+      nextShower = t + 22000 + Math.random() * 14000;
     }
     drawSky(t);
     drawFx();
@@ -289,7 +314,7 @@
   window.addEventListener('resize', () => { clearTimeout(size.t); size.t = setTimeout(size, 150); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
   // a few stars already on their way when the page opens
-  if (!reduce) for (let k = 0; k < 3; k++) spawnMeteor();
+  if (!reduce) spawnMeteor();
   start();
 
   // A burst of stars from a point: used when a form is sent or a star is caught.
@@ -303,6 +328,47 @@
     start();
   };
   SS.burstFrom = (el) => { const r = el.getBoundingClientRect(); SS.burst(r.left + r.width / 2, r.top + r.height / 2); };
+
+  /** A shooting star flies in from the upper right, lands on (x, y) in the
+   *  viewport and bursts; done() runs at the moment of the burst. */
+  SS.flyStar = function (x, y, done, opts = {}) {
+    if (reduce) { if (done) done(); return; }
+    const dx = opts.dx !== undefined ? opts.dx : 240 + Math.random() * 180;
+    const dy = opts.dy !== undefined ? opts.dy : 170 + Math.random() * 110;
+    guided.push({ x0: x + dx, y0: y - dy, x1: x, y1: y, t0: performance.now(), dur: opts.dur || 560, n: opts.n || 34, tint: opts.tint || TINTS[2 + Math.floor(Math.random() * 4)], done });
+    start();
+  };
+
+  /* ---------- shooting-star reveal ----------
+   * Cards wait out of sight; as each scrolls into view a star lands on its
+   * corner, bursts, and the card opens out from that point. Grids go one by one.
+   */
+  const BURST = '.card, .reel-card, .pkg, .ill';
+  const burstOn = !reduce && 'IntersectionObserver' in window;
+  if (burstOn) document.documentElement.classList.add('js-burst');
+  let burstClock = 0;
+  function burstReveal(el) {
+    const r = el.getBoundingClientRect();
+    const bx = Math.min(42, r.width * 0.14), by = Math.min(36, r.height * 0.14);
+    el.style.setProperty('--bx', bx + 'px'); el.style.setProperty('--by', by + 'px');
+    const now = performance.now();
+    const wait = Math.max(0, burstClock - now);
+    burstClock = Math.max(now, burstClock) + 120;
+    setTimeout(() => {
+      const q = el.getBoundingClientRect();
+      const open = () => {
+        el.classList.add('in', 'burst-in');
+        setTimeout(() => el.classList.add('burst-done'), 950);
+      };
+      if (q.bottom < 0 || q.top > H) open(); // scrolled past already
+      else SS.flyStar(q.left + bx, q.top + by, open, { n: 26, dur: 480 });
+    }, wait);
+  }
+  const bio = burstOn ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { bio.unobserve(e.target); burstReveal(e.target); } }), { rootMargin: '0px 0px -12% 0px' }) : null;
+  SS.reveal = (root = document) => SS.$$('.reveal:not(.in):not(.burst-wait)', root).forEach((el) => {
+    if (bio && el.matches(BURST)) { el.classList.add('burst-wait'); bio.observe(el); }
+    else if (io) io.observe(el); else el.classList.add('in');
+  });
 
   // A meteor shower across the whole screen.
   SS.shower = function () {
@@ -372,6 +438,14 @@
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  // a star lands on the highlighted words of the first headline
+  setTimeout(() => {
+    const hl = document.querySelector('.hero .chrome, .page-hero .chrome');
+    if (!hl) return;
+    const r = hl.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < H) SS.flyStar(r.right - 6, r.top + r.height * 0.3, null, { n: 44, dur: 700, dx: 320, dy: 220 });
+  }, 650);
 
   document.addEventListener('DOMContentLoaded', () => SS.reveal());
   if (document.readyState !== 'loading') SS.reveal();

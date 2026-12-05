@@ -2,8 +2,8 @@
  * the wedding constellation.
  *
  * Each reel plays in one of two ways:
- *  1. A video file (MP4) you host: plays silently as you scroll, tap for sound and
- *     full screen. Always works, looks the cleanest. Set "video" (and ideally "poster").
+ *  1. A video file (MP4) you host: shows its poster with a play button. Only the
+ *     home-page hero plays by itself (muted; tap to pause). Set "video" (and ideally "poster").
  *  2. Instagram's own player: plays inline for most reels. Instagram blocks some
  *     reels from playing outside its app (usually because of licensed music); mark
  *     those embed: false and they stay hidden until you add a video file.
@@ -16,9 +16,9 @@
   const CAT_COLOUR = {
     weddings: 'var(--rose)', celebrations: 'var(--rose)', sports: 'var(--sky)', automotive: 'var(--sky)', corporate: 'var(--sky)',
     store: 'var(--mint)', photography: 'var(--mint)', realestate: 'var(--mint)', brand: 'var(--violet)', movies: 'var(--violet)',
-    latest: 'var(--violet)', featured: 'var(--silver)'
+    latest: 'var(--violet)', featured: 'var(--ink)'
   };
-  const colour = (r) => CAT_COLOUR[r.category] || 'var(--silver)';
+  const colour = (r) => CAT_COLOUR[r.category] || 'var(--ink)';
   const yes = (v) => v === true || String(v).toUpperCase() === 'TRUE';
   const no = (v) => v === false || String(v).toUpperCase() === 'FALSE';
 
@@ -81,26 +81,49 @@
     return f;
   }
 
-  /* ---------- muted previews play only while on screen ---------- */
-  const autoplay = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => {
-    const v = e.target;
-    if (e.isIntersecting && e.intersectionRatio > 0.45 && !SS.reduce) v.play().catch(() => {});
-    else v.pause();
-  }), { threshold: [0, 0.45, 0.8] }) : null;
+  /* ---------- video files ----------
+   * Only the home-page hero plays by itself (muted, tap to pause).
+   * Every other reel waits for its play button.
+   */
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+  const ICON_PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  function stopOthers(v) { SS.$$('video').forEach((o) => { if (o !== v && !o.closest('.story') && !o.paused && !o.dataset.hero) o.pause(); }); }
+  function videoPlayer(frame, r, opts) {
+    const hero = !!opts.autoplay;
+    frame.classList.add('video');
+    frame.innerHTML = `<video ${hero ? 'muted autoplay loop data-hero="1"' : ''} playsinline preload="${hero ? 'auto' : 'metadata'}" ${r.poster ? `poster="${esc(r.poster)}"` : ''} aria-label="${esc(r.title || 'Reel')}"><source src="${esc(r.video)}" type="video/mp4"></video>
+      <button class="vplay" type="button" aria-label="Play reel">${ICON_PLAY}</button>
+      ${hero ? `<button class="vctl vpause" type="button" aria-label="Pause">${ICON_PAUSE}</button><button class="vctl vsound" type="button" aria-label="Sound on">${ICON_MUTE}</button>` : ''}`;
+    const v = frame.querySelector('video'), big = frame.querySelector('.vplay');
+    const sync = () => {
+      frame.classList.toggle('playing', !v.paused);
+      big.hidden = !v.paused;
+      const pb = frame.querySelector('.vpause');
+      if (pb) { pb.innerHTML = v.paused ? ICON_PLAY.replace('30', '18').replace('30', '18') : ICON_PAUSE; pb.setAttribute('aria-label', v.paused ? 'Play' : 'Pause'); }
+    };
+    v.addEventListener('play', () => { stopOthers(v); sync(); });
+    v.addEventListener('pause', sync);
+    v.addEventListener('ended', sync);
+    const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
+    big.addEventListener('click', (e) => { e.stopPropagation(); if (!hero) v.muted = false; v.play().catch(() => {}); });
+    v.addEventListener('click', toggle);
+    if (hero) {
+      frame.querySelector('.vpause').addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+      const sb = frame.querySelector('.vsound');
+      sb.addEventListener('click', (e) => { e.stopPropagation(); v.muted = !v.muted; sb.innerHTML = v.muted ? ICON_MUTE : ICON_SOUND; sb.setAttribute('aria-label', v.muted ? 'Sound on' : 'Sound off'); });
+      if (!SS.reduce) v.play().catch(() => {});
+    }
+    // file missing or unplayable: fall back to Instagram's player
+    v.querySelector('source').addEventListener('error', () => { if (opts.fallback) { frame.innerHTML = ''; delete frame.dataset.embedded; frame.classList.remove('video', 'playing'); SS.embed(frame, opts.fallback, {}); } });
+    sync();
+  }
 
   /** Fill a frame with the right player for this reel. */
   SS.embed = function (frame, r, opts = {}) {
     if (!r || frame.dataset.embedded) return;
     frame.dataset.embedded = '1';
     frame.style.setProperty('--c', colour(r));
-    if (r.video) {
-      frame.classList.add('video');
-      frame.innerHTML = `<video muted loop playsinline preload="metadata" ${r.poster ? `poster="${esc(r.poster)}"` : ''} aria-label="${esc(r.title || 'Reel')}"><source src="${esc(r.video)}" type="video/mp4"></video>${opts.inline ? '' : '<span class="badge-play">▶ Tap for sound</span>'}`;
-      const v = frame.querySelector('video');
-      if (autoplay) autoplay.observe(v); else v.play().catch(() => {});
-      if (!opts.inline) frame.addEventListener('click', () => { if (opts.onOpen) opts.onOpen(); });
-      return;
-    }
+    if (r.video) { videoPlayer(frame, r, opts); return; }
     frame.classList.add('embed');
     const label = r.chapter || r.title || D.reelCategories[r.category] || 'Reel';
     frame.innerHTML = `<div class="reel-poster" aria-hidden="true"><span class="eyebrow">${SS.star} SHOOTING STARS FILMS</span><span class="t">${esc(label)}</span><span class="loading">Loading the reel…</span></div>`;
@@ -168,9 +191,12 @@
 
   /** Hero: one reel playing inside the phone. */
   SS.renderHeroReel = function (frame, reels) {
+    const C = window.SS_CONFIG || {};
     const list = visible(reels);
-    const r = list.find((x) => x.video && yes(x.featured)) || list.find((x) => yes(x.featured)) || list[0];
-    if (r) SS.embed(frame, r, { inline: !r.video, onOpen: () => SS.openStory(list, list.indexOf(r)) });
+    const ig = list.find((x) => yes(x.featured) && !x.video) || list.find((x) => !x.video);
+    const own = list.find((x) => x.video && yes(x.featured));
+    const r = own || (C.HERO_VIDEO ? { id: 'video-hero', title: 'Shooting Stars Films', category: 'featured', video: C.HERO_VIDEO, poster: C.HERO_POSTER || '' } : ig);
+    if (r) SS.embed(frame, r, { autoplay: true, fallback: r === ig ? null : ig });
   };
 
   /* ---------- full-screen viewer: swipe through reels like stories ---------- */

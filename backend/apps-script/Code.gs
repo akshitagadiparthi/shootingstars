@@ -710,32 +710,32 @@ function seedReels_(sh) {
 }
 
 function seedJobs_(sh) {
-  var d = 'Role requirements, location and application deadline to be supplied by the hiring team.';
+  var d = 'Details coming soon.';
   var J = ['Graphic Designer', 'Content Writer', 'Video Editor', 'Marketing Operations', 'Internship & Trainee'].map(function (t, i) { return [t, '', '', d, false, i + 1]; });
   sh.getRange(2, 1, J.length, 6).setValues(J);
 }
 
 function seedPackages_(sh) {
   var P = [
-    ['instant', 'Instant Packages', 'Quick Shoot', 'SOCIAL-FIRST', '₹1,699', 'onwards + GST', 'A compact coverage option for a reel, a launch moment or a quick celebration.', 'Short-duration coverage\nSocial-first mobile workflow\nReel or edited clips as scoped\nDelivery timeline confirmed in quote', false],
-    ['instant', 'Instant Packages', 'Half Day', 'FLEXIBLE COVERAGE', '₹3,999', 'onwards + GST', 'More time to capture important moments with a flexible coverage plan.', 'Half-day coverage window\nHighlights / reels as required\nMultiple formats on request\nCrew and output confirmed in quote', true],
-    ['instant', 'Instant Packages', 'Event Highlights', 'EVENTS & ACTIVATIONS', 'Custom quote', '', 'Store openings, business gatherings, birthdays and community events.', 'Event coverage\nReels, interviews or highlights\nOn-site selections on request\nLocation and hours scoped', false],
-    ['instant', 'Business Packages', 'Launch & Event Coverage', 'BRAND EVENTS', 'Custom quote', '', 'Social-first coverage for launches, exhibitions and business activations.', 'Brand-specific shot list\nEvent reels and highlights\nInterview clips if requested\nDeliverables agreed upfront', true],
-    ['instant', 'Business Packages', 'Product Reel', 'PRODUCT CONTENT', 'Custom quote', '', 'Short-form product content for e-commerce, social and campaigns.', 'Product visual capture\nVertical / square edits\nCreative direction if needed\nPer-product scope quoted', false],
-    ['instant', 'Wedding & Celebrations', 'Wedding Essential', 'ONE EVENT', 'Custom quote', '', 'Instant reels and moments from a key wedding event.', 'Coverage for an agreed event\nSocial-ready reels\nFamily moments and highlights\nTimelines finalised in quote', false],
-    ['instant', 'Wedding & Celebrations', 'Wedding Silver', 'MULTI-EVENT', 'Custom quote', '', 'More moments across celebrations with a flexible reel plan.', 'Multi-function coverage\nEdited reels as scoped\nHighlights and short clips\nTravel and timing quoted', false],
-    ['instant', 'Wedding & Celebrations', 'Wedding Gold', 'EXTENDED COVERAGE', 'Custom quote', '', 'Broader coverage for families who want more moments preserved.', 'Multiple events\nGreater shot coverage\nHighlights and social edits\nCrew and turnaround customised', true],
-    ['instant', 'Wedding & Celebrations', 'Wedding Platinum', 'COMPLETE EXPERIENCE', 'Custom quote', '', 'A tailored full-celebration content experience.', 'Extended / multi-day coverage\nCustom reel and highlight mix\nAdditional creators on request\nFull scope on quotation', false],
-    ['instant', 'Sports Leagues', 'Match Highlights', 'SINGLE MATCH', 'Custom quote', '', 'Quick-turn social content for pickleball, cricket and other matches.', 'Match and player action\nKey moments and highlights\nSocial reels / clips\nOne-match coverage scoped', false],
-    ['instant', 'Sports Leagues', 'League Coverage', 'TOURNAMENT', 'Custom quote', '', 'Consistent content across league fixtures or tournament days.', 'Fixture-wise content plan\nMatchday highlights\nPlayers, sponsors and winners\nMulti-day / multi-venue quotes', true],
-    ['instant', 'Sports Leagues', 'Player & Team Reels', 'SOCIAL ENGAGEMENT', 'Custom quote', '', 'Short-form player, team and sponsor stories from the event.', 'Player-focused content\nInterviews if requested\nVertical social edits\nOutput customised per league', false],
-    ['professional', 'Brand & Business', 'Brand Shoot', 'CAMPAIGN READY', 'Custom quote', '', 'A high-end camera-led shoot built around your campaign and brand aesthetic.', 'Creative brief and shot planning\nProfessional camera setup\nCrew based on scope\nCustom editing & grading', true],
-    ['professional', 'Brand & Business', 'Product Commercial', 'PRODUCT & COMMERCE', 'Custom quote', '', 'Premium imagery and videos to present products with intent.', 'Studio / location options\nLighting and production design\nCampaign / commerce formats\nEditing and deliverables quoted', false],
-    ['professional', 'Brand & Business', 'Corporate Film', 'EVENT FILM', 'Custom quote', '', 'Professional coverage and narrative edits for corporate milestones.', 'Professional camera production\nInterviews / event coverage\nHighlight or long-form film\nSound and post-production scoped', false],
-    ['professional', 'Wedding & Luxe', 'Signature Wedding Film', 'CINEMATIC WEDDING', 'Custom quote', '', 'Story-led wedding cinematography with a personalised production plan.', 'High-end camera production\nCinematic storytelling\nMulti-event crew options\nFilm length and edits quoted', true],
-    ['professional', 'Wedding & Luxe', 'Pre-Wedding Film', 'PRE-WEDDING', 'Custom quote', '', 'Concept-based couple films captured with cinematic equipment.', 'Creative concept\nLocation and lighting plan\nMusic / edit treatment\nDeliverables agreed in quote', false],
-    ['professional', 'Sports & Events', 'Sports Documentary', 'LEAGUE FILM', 'Custom quote', '', 'Professional matchday storytelling, player features and league recaps.', 'High-end camera coverage\nMulti-camera on request\nInterviews and sponsor stories\nNarrative post-production', true],
-    ['professional', 'Sports & Events', 'Event Highlight Film', 'LIVE EVENTS', 'Custom quote', '', 'Premium highlight films for concerts, business events and ceremonies.', 'Production crew by scale\nProfessional audio if required\nCinematic highlight editing\nCustom turnaround', false]
+    ['instant', 'Instant Packages', 'Quick Shoot', 'SOCIAL-FIRST', '₹1,699', 'onwards + GST', 'One reel or quick moment.', 'Short coverage\niPhone, social-first\nReel or clips', false],
+    ['instant', 'Instant Packages', 'Half Day', 'FLEXIBLE COVERAGE', '₹3,999', 'onwards + GST', 'Up to half a day of coverage.', 'Half-day window\nReels and highlights\nAny format', true],
+    ['instant', 'Instant Packages', 'Event Highlights', 'EVENTS & ACTIVATIONS', 'Custom quote', '', 'Launches, parties, community events.', 'Event coverage\nReels or highlights\nHours scoped', false],
+    ['instant', 'Business Packages', 'Launch & Event Coverage', 'BRAND EVENTS', 'Custom quote', '', 'Launches, exhibitions, activations.', 'Brand shot list\nEvent reels\nInterviews on request', true],
+    ['instant', 'Business Packages', 'Product Reel', 'PRODUCT CONTENT', 'Custom quote', '', 'Short product content for social and stores.', 'Product capture\nVertical and square\nPriced per product', false],
+    ['instant', 'Wedding & Celebrations', 'Wedding Essential', 'ONE EVENT', 'Custom quote', '', 'Reels from one key event.', 'One event\nSocial-ready reels\nFamily moments', false],
+    ['instant', 'Wedding & Celebrations', 'Wedding Silver', 'MULTI-EVENT', 'Custom quote', '', 'Reels across several functions.', 'Multiple functions\nEdited reels\nShort clips', false],
+    ['instant', 'Wedding & Celebrations', 'Wedding Gold', 'EXTENDED COVERAGE', 'Custom quote', '', 'More events, more moments.', 'Multiple events\nWider coverage\nHighlights and edits', true],
+    ['instant', 'Wedding & Celebrations', 'Wedding Platinum', 'COMPLETE EXPERIENCE', 'Custom quote', '', 'The full celebration.', 'Multi-day coverage\nCustom reel mix\nExtra creators', false],
+    ['instant', 'Sports Leagues', 'Match Highlights', 'SINGLE MATCH', 'Custom quote', '', 'Quick content from one match.', 'Match action\nKey moments\nSocial reels', false],
+    ['instant', 'Sports Leagues', 'League Coverage', 'TOURNAMENT', 'Custom quote', '', 'Every fixture, every match day.', 'Fixture plan\nMatch-day highlights\nPlayers and sponsors', true],
+    ['instant', 'Sports Leagues', 'Player & Team Reels', 'SOCIAL ENGAGEMENT', 'Custom quote', '', 'Player, team and sponsor stories.', 'Player content\nInterviews on request\nVertical edits', false],
+    ['professional', 'Brand & Business', 'Brand Shoot', 'CAMPAIGN READY', 'Custom quote', '', 'Cinema-camera shoot for your campaign.', 'Shot planning\nPro camera setup\nEdit and grade', true],
+    ['professional', 'Brand & Business', 'Product Commercial', 'PRODUCT & COMMERCE', 'Custom quote', '', 'Premium product photos and video.', 'Studio or location\nLighting design\nCampaign formats', false],
+    ['professional', 'Brand & Business', 'Corporate Film', 'EVENT FILM', 'Custom quote', '', 'Films for company milestones.', 'Pro production\nInterviews and events\nShort or long film', false],
+    ['professional', 'Wedding & Luxe', 'Signature Wedding Film', 'CINEMATIC WEDDING', 'Custom quote', '', 'Cinematic wedding film.', 'Cinema cameras\nStory-led edit\nMulti-event crew', true],
+    ['professional', 'Wedding & Luxe', 'Pre-Wedding Film', 'PRE-WEDDING', 'Custom quote', '', 'Concept film for the couple.', 'Creative concept\nLocation and lighting\nMusic and edit', false],
+    ['professional', 'Sports & Events', 'Sports Documentary', 'LEAGUE FILM', 'Custom quote', '', 'Match-day stories and league recaps.', 'Cinema coverage\nMulti-camera\nInterviews', true],
+    ['professional', 'Sports & Events', 'Event Highlight Film', 'LIVE EVENTS', 'Custom quote', '', 'Highlight films for concerts and events.', 'Crew by scale\nPro audio\nCinematic edit', false]
   ].map(function (r, i) { return r.concat([true, i + 1]); });
   sh.getRange(2, 1, P.length, 11).setValues(P);
 }

@@ -1,6 +1,6 @@
 # Shooting Stars Media — website
 
-Black night sky, silver light and a few soft colours. Headlines use the logo's typeface; body text uses a clean sans-serif. Your reels play right on the page. Every enquiry lands in a Google Sheet.
+Light, minimal and elegant: warm porcelain, ink type and hairline borders, with shooting stars as the one flourish. Cards open with a shooting-star burst as you scroll, and the home page has a "Shoot a star" panel that reveals a story, a shoot or a service with every tap. Type is Manrope throughout. Your reels play right on the page. Every enquiry lands in a Google Sheet.
 
 - **Website:** plain HTML, CSS and JavaScript. No build step and no framework, so it can be hosted anywhere.
 - **Backend:** one Google Apps Script attached to one Google Sheet. It is free and needs no server.
@@ -31,13 +31,13 @@ admin/index.html      Admin dashboard (not indexed by search engines)
 
 assets/js/config.js   ← the only file you must edit (API URL, WhatsApp, email)
 assets/js/data.js     All site copy + default reels/packages/jobs (used until the Sheet is connected)
-assets/js/site.js     Header, footer, night sky, shooting stars (catch them!), live content loader
+assets/js/site.js     Header, footer, sky, shooting stars, star-burst reveals, live content loader
 assets/js/reels.js    Reel players (video files + Instagram), full-screen viewer, rails, wedding constellation
 assets/js/game.js     Mini game: "Catch a shooting star"
 assets/js/forms.js    All four forms
 assets/js/pages.js    Page-specific rendering
 assets/css/site.css   All styles
-assets/fonts/         Bodoni Moda (headlines) + Inter (text), self-hosted, SIL Open Font Licence
+assets/fonts/         Manrope (all text), self-hosted, SIL Open Font Licence
 assets/reels/         Put your reel video files here (see section 6)
 assets/brand/         The rebuilt logo, icons, Instagram avatar, share image
 
@@ -144,7 +144,7 @@ The token is refreshed automatically every week.
 ## 7. Admin
 
 Go to `yourdomain.com/admin` and sign in with the admin key. It has:
-- **Overview:** today's enquiries, how many are past their callback deadline, Super Urgent shoots, and where enquiries come from (Instagram, Google, the mini game, a caught-star wish, …).
+- **Overview:** today's enquiries, how many are past their callback deadline, Super Urgent shoots, and where enquiries come from (Instagram, Google, the mini game, …).
 - **Enquiries, Job applications, Freelance network:** search, full details, and **Download CSV**.
 - **Reels:** add, hide, feature or remove.
 - **Job openings:** add or edit, and switch them on or off.
@@ -165,8 +165,8 @@ People who have turned on "reduce motion" on their device get a calm, still sky.
 
 ## 9. Logo and font
 
-- **Headlines** use **Bodoni Moda**, the logo's letterform. **Everything you read** (paragraphs, buttons, forms, menus) uses **Inter**, which stays clear at small sizes. Both fonts are free (SIL Open Font Licence) and served from the site itself.
-- **Colours:** black and silver, with four soft accents used sparingly: violet for the fun bits, sky-blue for Marketing Labs, rose for Films and mint for Careers. They're defined at the top of `assets/css/site.css`.
+- All text uses **Manrope**: clean, modern and easy to read at small sizes. Free (SIL Open Font Licence) and served from the site itself. Only the logo keeps its serif letterform.
+- **Colours:** porcelain background (#f6f4ef), white cards and ink text (#111114), with four accents used sparingly: violet for the fun bits, blue for Marketing Labs, rose for Films and green for Careers. They're defined at the top of `assets/css/site.css`.
 
 - `assets/brand/` holds the logo, redrawn as **vector outlines**: crisp at any size, 7 KB instead of a blurry 150 px picture. There are stacked and horizontal versions in white and black, a version with "MEDIA", a round Instagram avatar (`instagram-avatar-1080.png`), app icons, a favicon and the social share image (`og-image.jpg`).
 - The logo letters are drawn from **Bodoni Moda Black Italic**, the closest open-licence match to the existing Instagram logo. If you have the original logo file or font, send it over: the wordmark can be redrawn exactly with `tools/make_logo.py`.

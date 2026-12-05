@@ -94,7 +94,7 @@ let res = call(env, 'doGet', { action: 'content' });
 ok(res.ok && res.reels.length === 13 && res.reels[0].id === 'Dc6VVI4JGmp', 'serves the 13 reels that can play (6 Instagram-locked ones held back)');
 ok(env.sheets.Reels.data[1][9] === false && env.sheets.Reels.data[2][9] === true, 'locked reels are marked in the Sheet');
 ok(res.reels.find((r) => r.chapter === 'Pellikoduku').category === 'weddings', 'keeps wedding chapters');
-ok(res.packages.length === 19 && res.packages[0].features.length === 4 && res.packages[1].popular === true, 'serves packages with features');
+ok(res.packages.length === 19 && res.packages[0].features.length === 3 && res.packages[1].popular === true, 'serves packages with features');
 ok(res.jobs.length === 5 && res.jobs.every((j) => j.active === false), 'serves jobs (inactive by default)');
 env.sheets.Reels.data[2][5] = false; // hide Engagement
 c.onEdit({ range: { getSheet: () => ({ getName: () => 'Reels' }) } });

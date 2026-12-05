@@ -51,12 +51,12 @@
     wrap.setAttribute('role', 'status');
     wrap.setAttribute('tabindex', '-1');
     const next = type === 'films'
-      ? 'Our Films team will review the date, location, crew and pricing, then send you a quote. Nothing is booked until you approve it.'
+      ? 'We’ll call you with a quote. Nothing is booked until you approve it.'
       : type === 'labs'
-        ? 'Our team will review the business problem, arrange a discussion and define the scope before sending a tailored proposal.'
+        ? 'We’ll call to discuss, then send a proposal.'
         : type === 'job'
-          ? 'Thank you. The hiring team reviews every application and will contact you if there is a fit.'
-          : 'Thank you for registering. Project offers are shared as opportunities arise; registration does not guarantee assignments.';
+          ? 'Thanks. We’ll be in touch if it’s a fit.'
+          : 'Thanks. We’ll send offers that fit your skills.';
     wrap.innerHTML = `<span class="eyebrow">${SS.star} Received</span><div class="ref chrome">${esc(res.ref || 'Thank you')}</div>
       <p class="lead">${esc(next)}</p>
       ${res.respondBy ? `<p class="muted">We aim to contact you ${esc(res.respondBy)}.</p>` : ''}
@@ -70,7 +70,7 @@
     const data = collect(form);
     const hp = form.querySelector('[name="company_website"]');
     if (hp && hp.value) return success(form, { ref: 'Thank you' }, type, btn); // bots: pretend it worked
-    if (!C.API_URL) return showError(form, 'Online enquiries are not connected yet. You can send the same details directly:', data, type);
+    if (!C.API_URL) return showError(form, 'Online forms aren’t live yet. Send it directly:', data, type);
     btn.disabled = true;
     const label = btn.innerHTML;
     btn.innerHTML = 'Sending…';
@@ -154,9 +154,9 @@
     function updatePriority() {
       const p = priority();
       box.className = 'priority' + (p ? ' ' + p.kind : '');
-      box.innerHTML = !p ? 'Choose a date to see how quickly we will prioritise your request.'
-        : p.kind === 'invalid' ? 'Past dates are not accepted.'
-          : `<b>${p.label}</b> · ${p.d === 0 ? 'today' : p.d + ' day' + (p.d === 1 ? '' : 's') + ' away'}. Priority is set by your shoot date; it does not confirm crew availability.`;
+      box.innerHTML = !p ? 'Pick a date to see your priority.'
+        : p.kind === 'invalid' ? 'Pick today or a later date.'
+          : `<b>${p.label}</b> · ${p.d === 0 ? 'today' : p.d + ' day' + (p.d === 1 ? '' : 's') + ' away'}.`;
     }
     date.addEventListener('input', updatePriority);
     updatePriority();
@@ -167,7 +167,7 @@
       s1.hidden = n !== 1; s2.hidden = n !== 2;
       bar.style.width = n === 1 ? '50%' : '100%';
       count.textContent = n + ' of 2';
-      title.textContent = n === 1 ? 'Step 1 · Plan your shoot' : 'Step 2 · Your contact details';
+      title.textContent = n === 1 ? 'Step 1 · Your shoot' : 'Step 2 · Your details';
       (n === 1 ? s1 : s2).querySelector('input, select, textarea').focus({ preventScroll: true });
       films.scrollIntoView({ behavior: SS.reduce ? 'auto' : 'smooth', block: 'start' });
     }
