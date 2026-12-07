@@ -17,10 +17,10 @@
 
   /* ---------- shared blocks ---------- */
   function servicesGrid(el, limit) {
-    el.innerHTML = D.services.slice(0, limit || D.services.length).map((s, i) => `<a class="card card-link reveal svc-card" href="service.html?s=${s.slug}">${SS.mock(s.name)}<span class="eyebrow">Service / ${String(i + 1).padStart(2, '0')}</span><h3>${esc(s.name)}</h3><p>${esc(s.intro)}</p><span class="arrow">Explore ↗</span></a>`).join('');
+    el.innerHTML = D.services.slice(0, limit || D.services.length).map((s, i) => `<a class="card card-link reveal svc-card" href="service.html?s=${s.slug}">${SS.mock(s.name)}<h3>${esc(s.name)} <span class="arr">↗</span></h3><p>${esc(s.intro)}</p></a>`).join('');
   }
   function industriesGrid(el) {
-    el.innerHTML = D.industries.map((s, i) => `<a class="card card-link reveal" href="industry.html?i=${s.slug}"><span class="eyebrow">Industry / ${String(i + 1).padStart(2, '0')}</span><h3>${esc(s.name)}</h3><p>${esc(s.intro)}</p><span class="arrow">Explore industry ↗</span></a>`).join('');
+    el.innerHTML = D.industries.map((s, i) => `<a class="card card-link reveal" href="industry.html?i=${s.slug}"><h3>${esc(s.name)} <span class="arr">↗</span></h3><p>${esc(s.intro)}</p></a>`).join('');
   }
   function occasionsGrid(el) {
     el.innerHTML = D.occasions.map((o) => artCard(SS.illFor.occasion[o.slug] || 'camera', o.name, o.work + '.', 'shoot.html?t=' + o.slug)).join('');
@@ -45,7 +45,7 @@
     const draw = (g) => {
       el.innerHTML = D.labWork.filter((w) => g === 'all' || w.group === g).map((w) => {
         const svc = D.services.find((s) => s.name === w.service);
-        return `<a class="card card-link reveal" href="service.html?s=${svc ? svc.slug : ''}" style="padding:12px">${SS.ill(SS.illFor.service[w.service] || 'pen', w.service)}<div style="padding:8px 10px 10px"><span class="eyebrow">${esc(w.service)}</span><h3 style="font-size:22px;margin-top:8px">${esc(w.work)} ↗</h3><p class="small muted mt-s">${esc(w.client)} · Example case study</p></div></a>`;
+        return `<a class="card card-link reveal" href="service.html?s=${svc ? svc.slug : ''}" style="padding:12px">${SS.ill(SS.illFor.service[w.service] || 'pen', w.service)}<div style="padding:8px 10px 10px"><span class="eyebrow">${esc(w.service)}</span><h3 style="font-size:22px;margin-top:8px">${esc(w.work)} ↗</h3></div></a>`;
       }).join('');
       SS.reveal(el);
     };
@@ -129,13 +129,10 @@
 
     // 3. the giant STOP: letters fill in and a star tears through as it scrolls past
     const giant = document.querySelector('.giant');
-    // 4. the journey: a star travels the path as you scroll
-    const journey = $('journey');
     // 5. honest counters
     const counts = SS.$$('[data-count]');
     if (reduce || !('IntersectionObserver' in window)) {
       if (giant) giant.classList.add('lit');
-      if (journey) journey.style.setProperty('--p', 1);
       counts.forEach((b) => { b.textContent = b.dataset.count; });
       return;
     }
@@ -154,16 +151,6 @@
     }), { threshold: 0.5 });
     if (giant) seen.observe(giant);
     counts.forEach((b) => seen.observe(b));
-    if (journey) {
-      const steps = SS.$$('li', journey);
-      const onScroll = () => {
-        const r = journey.getBoundingClientRect(), vh = innerHeight;
-        const p = Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (vh * 0.6)));
-        journey.style.setProperty('--p', p.toFixed(3));
-        steps.forEach((li, k) => li.classList.toggle('on', p >= (k + 0.5) / steps.length));
-      };
-      addEventListener('scroll', onScroll, { passive: true }); onScroll();
-    }
   }
 
   /* ---------- Shoot a star (home) ----------
@@ -218,7 +205,6 @@
   /* ---------- pages ---------- */
   const pages = {
     home() {
-      $('home-industries').innerHTML = marqueeHTML(D.industries.map((i) => i.name));
       homeCharacter();
       $('home-labs-chips').innerHTML = D.services.slice(0, 6).map((s) => `<a class="chip" href="service.html?s=${s.slug}">${esc(s.name)}</a>`).join('');
       $('home-films-chips').innerHTML = D.occasions.slice(0, 6).map((o) => `<a class="chip" href="shoot.html?t=${o.slug}">${esc(o.name)}</a>`).join('');
@@ -233,8 +219,7 @@
     labs() {
       servicesGrid($('labs-services'));
       labWorkList($('labs-work'), $('labs-work-filters'));
-      $('labs-process').innerHTML = D.process.map(([k, t, b]) => `<div class="card reveal stack" style="gap:10px"><span class="num">${k.slice(0, 2)}</span><span class="eyebrow">${esc(k.slice(5))}</span><h3>${esc(t)}</h3><p>${esc(b)}</p></div>`).join('');
-      $('labs-challenges').innerHTML = D.challenges.map((c) => `<div class="card reveal stack"><h3>${esc(c.title)}</h3><p class="lead" style="font-size:19px">${esc(c.lead)}</p><p>${esc(c.body)}</p><a class="btn btn-ghost" href="proposal.html?service=${encodeURIComponent(c.service)}">${esc(c.cta)}</a></div>`).join('');
+      $('labs-process').innerHTML = D.process.map(([k, t]) => `<div class="card reveal step"><span class="num">${k.slice(0, 2)}</span><h3>${esc(t)}</h3></div>`).join('');
     },
     films() {
       occasionsGrid($('films-occasions'));

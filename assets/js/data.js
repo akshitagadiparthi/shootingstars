@@ -21,12 +21,12 @@ window.SS_DATA = (function () {
   ].map(([name, intro, problem, output]) => ({ name, slug: slug(name), intro, problem, output }));
 
   const labWork = [
-    { service: 'Brand Identity', client: 'Example · Premium brand launch', title: 'BUILT TO\nSTAND OUT.', work: 'Brand positioning & identity exploration', tags: ['Brand strategy', 'Visual identity', 'Design'], group: 'strategy' },
-    { service: 'Social Media', client: 'Example · Healthcare brand', title: 'STORIES\nTHAT STICK.', work: 'Social content for a healthcare audience', tags: ['Social media', 'Content planning', 'Creative'], group: 'content' },
-    { service: 'Websites', client: 'Example · Hospitality business', title: 'A BETTER\nFIRST CLICK.', work: 'Website UX and digital presence', tags: ['Website', 'UI/UX', 'Content'], group: 'content' },
-    { service: 'Performance Marketing', client: 'Example · Consumer business', title: 'TURN\nATTENTION.', work: 'Performance-led campaign concept', tags: ['Performance', 'Ads', 'Analytics'], group: 'growth' },
-    { service: 'Lead Generation & Calling', client: 'Example · Clinic enquiry journey', title: 'DON’T MISS\nTHE LEAD.', work: 'Lead follow-up and enquiry management', tags: ['Lead generation', 'Calling', 'CRM'], group: 'growth' },
-    { service: 'Growth Strategy', client: 'Example · Emerging retail brand', title: 'NEXT\nMOVE.', work: 'Business growth and go-to-market planning', tags: ['Strategy', 'Research', 'Growth'], group: 'strategy' }
+    { service: 'Brand Identity', client: 'Example · Premium brand launch', title: 'BUILT TO\nSTAND OUT.', work: 'Brand identity', tags: ['Brand strategy', 'Visual identity', 'Design'], group: 'strategy' },
+    { service: 'Social Media', client: 'Example · Healthcare brand', title: 'STORIES\nTHAT STICK.', work: 'Healthcare social', tags: ['Social media', 'Content planning', 'Creative'], group: 'content' },
+    { service: 'Websites', client: 'Example · Hospitality business', title: 'A BETTER\nFIRST CLICK.', work: 'Website UX', tags: ['Website', 'UI/UX', 'Content'], group: 'content' },
+    { service: 'Performance Marketing', client: 'Example · Consumer business', title: 'TURN\nATTENTION.', work: 'Campaign concept', tags: ['Performance', 'Ads', 'Analytics'], group: 'growth' },
+    { service: 'Lead Generation & Calling', client: 'Example · Clinic enquiry journey', title: 'DON’T MISS\nTHE LEAD.', work: 'Enquiry follow-up', tags: ['Lead generation', 'Calling', 'CRM'], group: 'growth' },
+    { service: 'Growth Strategy', client: 'Example · Emerging retail brand', title: 'NEXT\nMOVE.', work: 'Go-to-market plan', tags: ['Strategy', 'Research', 'Growth'], group: 'strategy' }
   ];
 
   const process = [

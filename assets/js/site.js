@@ -118,6 +118,9 @@
     dock.className = 'dock';
     dock.innerHTML = `<a class="btn btn-primary" href="start.html">Start a project ↗</a>${C.WHATSAPP ? `<a class="btn btn-ghost" href="${SS.whatsapp()}" target="_blank" rel="noopener">WhatsApp</a>` : `<a class="btn btn-ghost" href="work.html">Our work</a>`}`;
     document.body.append(dock);
+    // the dock appears once the page's own buttons have scrolled away
+    const dockToggle = () => dock.classList.toggle('show', scrollY > innerHeight * 0.55);
+    addEventListener('scroll', dockToggle, { passive: true }); dockToggle();
   }
 
   /* ---------- live content (Google Sheet), with built-in defaults ---------- */

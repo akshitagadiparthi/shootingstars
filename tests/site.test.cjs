@@ -154,7 +154,7 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
   await page.evaluate(() => document.querySelector('.counts').scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(1500);
   ok(await page.evaluate(() => [...document.querySelectorAll('[data-count]')].map((b) => b.textContent).join(',')) === '2,9,8,1', 'counters count up to the real numbers');
-  ok(await page.evaluate(() => document.querySelectorAll('#home-band span').length >= 10 && document.querySelectorAll('[data-drag]').length === 3), 'band and draggable stickers render');
+  ok(await page.evaluate(() => document.querySelectorAll('#home-band span').length >= 10 && document.querySelectorAll('[data-drag]').length === 2 && document.querySelectorAll('.flow li').length === 4), 'band, stickers and seamless flow render');
   await page.evaluate(() => document.querySelector('#home-rail .rail').scrollIntoView());
   await page.waitForSelector('#home-rail iframe[data-ig]', { timeout: 5000 }).catch(() => null);
   const src = await page.getAttribute('#home-rail iframe[data-ig]', 'src');
