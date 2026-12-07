@@ -5,56 +5,58 @@
   const esc = SS.esc;
   const page = document.body.dataset.page;
   const $ = (id) => document.getElementById(id);
+  const $$1 = (sel) => document.querySelector(sel);
 
-  const marqueeHTML = (items) => {
-    const once = items.map((t) => `<span>${esc(t)} ${SS.star}</span>`).join('');
-    return `<div class="track" aria-hidden="true">${once}${once}</div><span class="sr-only">${items.map(esc).join(', ')}</span>`;
-  };
-  const artCard = (theme, label, sub, href) => `<a class="card card-link reveal" href="${href}" style="padding:12px">${SS.ill(theme, label)}<div style="padding:8px 10px 10px"><h3 style="font-size:22px">${esc(label)}</h3><p class="small muted mt-s">${esc(sub)}</p></div></a>`;
-
-  function setTitle(t) { document.title = t + ' · Shooting Stars Media'; }
+  /* title, description and canonical address for pages that show one item (?s=, ?t=, ?i=, ?p=) */
+  function setTitle(t, desc, key, slug) {
+    document.title = t + ' · Shooting Stars Media';
+    if (desc) { const m = document.querySelector('meta[name="description"]'); if (m) m.setAttribute('content', desc); }
+    const c = document.querySelector('link[rel="canonical"]');
+    if (c && key && slug) c.setAttribute('href', c.getAttribute('href').split('?')[0] + '?' + key + '=' + slug);
+  }
   function notFound(el, what) { el.innerHTML = `<div class="wrap section"><h1 class="h1">That ${what} isn’t here.</h1><p class="lead mt-m">It may have moved.</p><div class="row mt-m"><a class="btn btn-primary" href="index.html">Back to home</a></div></div>`; }
 
   /* ---------- shared blocks ---------- */
-  function servicesGrid(el, limit) {
-    el.innerHTML = D.services.slice(0, limit || D.services.length).map((s, i) => `<a class="card card-link reveal svc-card" href="service.html?s=${s.slug}">${SS.mock(s.name)}<h3>${esc(s.name)} <span class="arr">↗</span></h3><p>${esc(s.intro)}</p></a>`).join('');
+  const C = window.SS_CONFIG || {};
+  const svcBy = (name) => D.services.find((s) => s.name === name);
+  function servicesGrid(el, list) {
+    el.innerHTML = (list || D.services).map((s) => `<a class="card card-link reveal svc-card" href="service.html?s=${s.slug}">${SS.mock(s.key)}<h3>${esc(s.name)} <span class="arr">↗</span></h3><p>${esc(s.intro)}</p></a>`).join('');
   }
-  function industriesGrid(el) {
-    el.innerHTML = D.industries.map((s, i) => `<a class="card card-link reveal" href="industry.html?i=${s.slug}"><h3>${esc(s.name)} <span class="arr">↗</span></h3><p>${esc(s.intro)}</p></a>`).join('');
+  function helpGrid(el, items) {
+    el.innerHTML = items.map(([label, slug]) => { const i = D.industries.find((x) => x.slug === slug) || {}; return `<a class="card card-link reveal help" href="industry.html?i=${slug}">${SS.icon(i.icon)}<h3>${esc(label)} <span class="arr">↗</span></h3><p>${esc(i.intro || '')}</p></a>`; }).join('');
   }
   function occasionsGrid(el) {
-    el.innerHTML = D.occasions.map((o) => artCard(SS.illFor.occasion[o.slug] || 'camera', o.name, o.work + '.', 'shoot.html?t=' + o.slug)).join('');
+    el.innerHTML = D.occasions.map((o) => `<a class="card card-link reveal occ" href="shoot.html?t=${o.slug}">${SS.ill(o.icon, o.name)}<h3>${esc(o.name)} <span class="arr">↗</span></h3><p>${esc(o.work)}</p></a>`).join('') +
+      `<a class="card card-link reveal occ other" href="enquiry.html?type=${encodeURIComponent('Other / Not sure')}"><div class="ill other-ill">?</div><h3>Something else <span class="arr">↗</span></h3><p>Tell us what you need</p></a>`;
   }
-  function projectsList(el, filtersEl, initial) {
-    const labels = { all: 'All Work', labs: 'Marketing Labs', films: 'Films', both: 'Integrated' };
-    filtersEl.innerHTML = Object.entries(labels).map(([k, v]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === (initial || 'all')}">${v}</button>`).join('');
-    const draw = (f) => {
-      el.innerHTML = D.projects.filter((p) => f === 'all' || p.type === f).map((p) => `<a class="card card-link reveal" href="project.html?p=${p.slug}">${SS.ill(SS.illFor.project[p.slug] || 'rocket', p.title)}<span class="eyebrow">${esc(p.industry)} · ${{ labs: 'Marketing Labs', films: 'Films', both: 'Labs + Films' }[p.type]}</span><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p><span class="arrow">Explore project ↗</span></a>`).join('');
-      SS.reveal(el);
-    };
-    filtersEl.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-f]'); if (!b) return;
-      SS.$$('[data-f]', filtersEl).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      draw(b.dataset.f);
-    });
-    draw(initial || 'all');
+  function whyList(el) { el.innerHTML = D.whyUs.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join(''); }
+  function faqList(el, list) { el.innerHTML = list.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join(''); }
+  function projectCard(p) {
+    return `<a class="card card-link reveal" href="project.html?p=${p.slug}">${SS.ill(SS.illFor.project[p.slug] || 'rocket', p.title)}<span class="eyebrow">Concept project · ${esc(p.industry)}</span><h3>${esc(p.title)} <span class="arr">↗</span></h3><p>${esc(p.desc)}</p></a>`;
   }
-  function labWorkList(el, filtersEl) {
-    const groups = { all: 'All', strategy: 'Strategy', content: 'Content', growth: 'Growth' };
-    filtersEl.innerHTML = Object.entries(groups).map(([k, v]) => `<button class="chip" type="button" data-g="${k}" aria-pressed="${k === 'all'}">${v}</button>`).join('');
-    const draw = (g) => {
-      el.innerHTML = D.labWork.filter((w) => g === 'all' || w.group === g).map((w) => {
-        const svc = D.services.find((s) => s.name === w.service);
-        return `<a class="card card-link reveal" href="service.html?s=${svc ? svc.slug : ''}" style="padding:12px">${SS.ill(SS.illFor.service[w.service] || 'pen', w.service)}<div style="padding:8px 10px 10px"><span class="eyebrow">${esc(w.service)}</span><h3 style="font-size:22px;margin-top:8px">${esc(w.work)} ↗</h3></div></a>`;
-      }).join('');
-      SS.reveal(el);
-    };
-    filtersEl.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-g]'); if (!b) return;
-      SS.$$('[data-g]', filtersEl).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      draw(b.dataset.g);
+  function labWorkGrid(el) {
+    el.innerHTML = D.labWork.map((w) => {
+      const svc = svcBy(w.service);
+      return `<a class="card card-link reveal" href="service.html?s=${svc ? svc.slug : ''}">${SS.ill(SS.illFor.service[svc ? svc.key : ''] || 'pen', w.service)}<span class="eyebrow">Concept project</span><h3>${esc(w.work)} <span class="arr">↗</span></h3><p>${esc(w.service)}</p></a>`;
+    }).join('');
+  }
+  /* Contact buttons, location lines and the trust section, all from config.js / data.js. */
+  function contactBits() {
+    SS.$$('[data-contact-buttons]').forEach((el) => { el.innerHTML = SS.contactButtons(el.dataset.wa); if (!el.innerHTML) el.hidden = true; });
+    SS.$$('[data-contact-none]').forEach((el) => { el.hidden = !!(C.WHATSAPP || C.PHONE); });
+    const areas = (C.AREAS || []).filter(Boolean);
+    const where = C.LOCATION ? `${SS.icon('house')} Based in ${esc(C.LOCATION)}${areas.length ? ` · Serving ${areas.map(esc).join(', ')}` : ''}${C.TELUGU ? ' · We speak Telugu' : ''}` : (C.TELUGU ? 'We speak English and Telugu' : '');
+    SS.$$('[data-where]').forEach((el) => { el.innerHTML = where; el.hidden = !where; });
+    SS.$$('[data-where-full]').forEach((el) => {
+      if (!C.LOCATION) return;
+      el.innerHTML = `<b>${esc(C.LOCATION)}</b>${C.ADDRESS ? `<br>${esc(C.ADDRESS)}` : ''}${areas.length ? `<br>We also work in ${areas.map(esc).join(', ')}.` : ''}${C.TELUGU ? '<br>మేము తెలుగులో మాట్లాడతాం · We speak Telugu.' : ''}`;
     });
-    draw('all');
+    const t = $('trust');
+    if (t && (D.testimonials.length || D.clients.length)) {
+      t.hidden = false;
+      $('trust-logos').innerHTML = D.clients.map((c) => c.logo ? `<img src="${esc(c.logo)}" alt="${esc(c.name)}" loading="lazy">` : `<span>${esc(c.name)}</span>`).join('');
+      $('trust-quotes').innerHTML = D.testimonials.map((q) => `<figure class="card quote reveal"><blockquote>“${esc(q.quote)}”</blockquote><figcaption><b>${esc(q.name)}</b>${q.role ? ' · ' + esc(q.role) : ''}</figcaption></figure>`).join('');
+    }
   }
 
   /* ---------- Films packages ---------- */
@@ -62,42 +64,41 @@
     let mode = SS.param('mode') === 'professional' ? 'professional' : 'instant';
     let cat = null;
     const modes = root.querySelector('[data-modes]'), tabs = root.querySelector('[data-tabs]'), grid = root.querySelector('[data-grid]');
-    const copy = {
-      instant: ['INSTANT / SOCIAL-FIRST', 'Big moments. Fast content.', 'Starting prices. Final quote depends on the brief.'],
-      professional: ['PROFESSIONAL / HIGH-END CAMERAS', 'Every frame, considered.', 'Cinema cameras, crew and edit. Quoted to your brief.']
-    };
+    const shootFor = (c) => (/sport/i.test(c) ? 'Sports Event' : /wedding/i.test(c) ? 'Wedding / Engagement / Function' : /business|brand/i.test(c) ? 'Commercial / Brand Shoot' : '');
+    const row = (label, v) => (v ? `<div class="pk-row"><small>${label}</small><span>${esc(v)}</span></div>` : '');
     function draw() {
       const cats = Object.keys(packages[mode] || {});
       if (!cat || !cats.includes(cat)) cat = cats[0];
       SS.$$('[data-mode]', modes).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-      root.querySelector('[data-mlabel]').textContent = copy[mode][0];
-      root.querySelector('[data-mhead]').textContent = copy[mode][1];
-      root.querySelector('[data-mintro]').textContent = copy[mode][2];
+      root.querySelector('[data-mhead]').textContent = mode === 'instant' ? 'Instant packages' : 'Professional packages';
       tabs.innerHTML = cats.map((c) => `<button class="chip" role="tab" type="button" aria-selected="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
-      grid.innerHTML = (packages[mode][cat] || []).map((p) => `
-        <article class="card pkg${p.popular ? ' featured' : ''}">
-          ${p.popular ? '<span class="badge">POPULAR OPTION</span>' : ''}
-          <span class="eyebrow">${esc(p.tag)}</span>
+      grid.innerHTML = (packages[mode][cat] || []).map((p) => {
+        const q = `enquiry.html?package=${encodeURIComponent(p.title)}&mode=${mode}${shootFor(cat) ? '&type=' + encodeURIComponent(shootFor(cat)) : ''}`;
+        const wa = C.WHATSAPP ? `<a class="btn btn-ghost btn-sm" href="${SS.whatsapp(`Hi Shooting Stars, I am interested in the ${p.title} package. Can you share availability and details?`)}" target="_blank" rel="noopener">WhatsApp</a>` : '';
+        return `<article class="card pkg${p.popular ? ' featured' : ''}">
+          ${p.popular ? '<span class="badge">POPULAR</span>' : ''}
           <h3>${esc(p.title)}</h3>
-          <p>${esc(p.desc)}</p>
-          <div class="price">${String(p.price).startsWith('₹') ? '<small>From</small>' : ''}<strong>${esc(p.price)}</strong><span>${esc(p.suffix)}</span></div>
-          <span class="eyebrow">Typical scope · customisable</span>
+          <p class="for">${esc(p.for || p.desc)}</p>
+          <div class="price">${String(p.price).startsWith('₹') ? '<small>From</small>' : ''}<strong>${esc(p.price)}</strong><span>${esc(p.suffix || (String(p.price).startsWith('₹') ? '+ GST' : ''))}</span></div>
+          <small class="eyebrow">What you get</small>
           <ul>${(p.features || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-          <a class="btn ${p.popular ? 'btn-primary' : 'btn-ghost'}" href="enquiry.html?package=${encodeURIComponent(p.title)}&mode=${mode}${/sport/i.test(cat) ? '&shoot=sports' : /wedding/i.test(cat) ? '&shoot=weddings' : /business|brand/i.test(cat) ? '&shoot=brand' : ''}">Request quote ↗</a>
-        </article>`).join('');
+          ${row('Delivery', p.delivery)}${row('Extra charges', p.extras)}
+          ${!p.delivery && !p.extras ? '<p class="small muted">Delivery time and any extras are written in your quote.</p>' : ''}
+          <div class="row"><a class="btn ${p.popular ? 'btn-primary' : 'btn-ghost'}" href="${q}">Check availability ↗</a>${wa}</div>
+        </article>`;
+      }).join('');
     }
     modes.addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) { mode = b.dataset.mode; cat = null; draw(); } });
     tabs.addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; draw(); } });
+    SS.$$('[data-mode-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); mode = a.dataset.modeLink; cat = null; draw(); root.scrollIntoView({ behavior: SS.reduce ? 'auto' : 'smooth' }); }));
     draw();
   }
-
-
 
   /* ---------- home: the bits with personality ---------- */
   function homeCharacter() {
     const reduce = SS.reduce;
     // 1. the tilted band of what we make
-    const words = ['Reels', 'Store launches', 'Brand films', 'Websites', 'Weddings', 'Ads that sell', 'Match days', 'Identities', 'Product shoots', 'Growth plans'];
+    const words = ['Logo & branding', 'Social media', 'Websites', 'Online ads', 'Instagram reels', 'Product shoots', 'Store launches', 'Weddings', 'Corporate events', 'Brand films'];
     const one = words.map((w, i) => `<span>${i % 2 ? `<em>${esc(w)}</em>` : esc(w)}${SS.star}</span>`).join('');
     $('home-band').innerHTML = one + one;
 
@@ -162,9 +163,9 @@
     if (!sky) return;
     const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const OCC = Object.fromEntries(D.occasions.map((o) => [o.reelCategory, o]));
-    const stories = shuffle(D.projects).map((p) => ({ kind: 'Story', k: 'var(--sky)', theme: SS.illFor.project[p.slug] || 'rocket', title: p.title, line: p.desc, href: 'project.html?p=' + p.slug, go: 'Read the story' }));
-    const services = shuffle(D.services).map((x) => ({ kind: 'Service', k: 'var(--violet)', theme: SS.illFor.service[x.name] || 'pen', mock: x.name, title: x.name, line: x.intro, href: 'service.html?s=' + x.slug, go: 'Explore' }));
-    const shoots = shuffle(reels).map((r) => { const o = OCC[r.category]; return { kind: 'Shoot', k: 'var(--rose)', theme: (o && SS.illFor.occasion[o.slug]) || 'clapper', title: r.chapter || r.title || 'Shooting Stars Films', line: o ? o.name : 'Shot by Shooting Stars Films', reel: r, go: '▶ Watch' }; });
+    const stories = shuffle(D.projects).map((p) => ({ kind: 'Concept', k: 'var(--sky)', theme: SS.illFor.project[p.slug] || 'rocket', title: p.title, line: p.desc, href: 'project.html?p=' + p.slug, go: 'Read the story' }));
+    const services = shuffle(D.services).map((x) => ({ kind: 'Service', k: 'var(--violet)', theme: SS.illFor.service[x.key] || 'pen', mock: x.key, title: x.name, line: x.intro, href: 'service.html?s=' + x.slug, go: 'Explore' }));
+    const shoots = shuffle(reels).map((r) => { const o = OCC[r.category]; return { kind: 'Shoot', k: 'var(--rose)', theme: (o && o.icon) || 'clapper', title: r.chapter || r.title || 'Shooting Stars Films', line: o ? o.name : 'Shot by Shooting Stars Films', reel: r, go: '▶ Watch' }; });
     const deck = [];
     for (let i = 0; i < Math.max(stories.length, services.length, shoots.length); i++) [stories[i], shoots[i], services[i]].forEach((x) => { if (x) deck.push(x); });
     let i = 0, busy = false, seen = 0;
@@ -206,107 +207,137 @@
   const pages = {
     home() {
       homeCharacter();
-      $('home-labs-chips').innerHTML = D.services.slice(0, 6).map((s) => `<a class="chip" href="service.html?s=${s.slug}">${esc(s.name)}</a>`).join('');
-      $('home-films-chips').innerHTML = D.occasions.slice(0, 6).map((o) => `<a class="chip" href="shoot.html?t=${o.slug}">${esc(o.name)}</a>`).join('');
+      helpGrid($('home-help'), D.helpList);
+      whyList($('home-why'));
       SS.content().then((c) => {
-        const list = SS.renderReelRail($('home-rail'), c.reels);
+        SS.renderReelRail($('home-rail'), c.reels, 6, true);
         SS.renderHeroReel($('home-hero-reel'), c.reels);
-        $('home-watch').addEventListener('click', () => SS.openStory(SS.visibleReels(c.reels), 0));
-        $('home-watch').hidden = !list.length;
         wishDeck(SS.visibleReels(c.reels));
       });
     },
     labs() {
+      $('labs-needs').innerHTML = D.needs.map((n) => { const s = svcBy(n.service); return `<a class="need reveal" href="${s ? 'service.html?s=' + s.slug : 'proposal.html?need=' + encodeURIComponent(n.label)}">${esc(n.label)} <span class="arr">→</span></a>`; }).join('');
       servicesGrid($('labs-services'));
-      labWorkList($('labs-work'), $('labs-work-filters'));
-      $('labs-process').innerHTML = D.process.map(([k, t]) => `<div class="card reveal step"><span class="num">${k.slice(0, 2)}</span><h3>${esc(t)}</h3></div>`).join('');
+      labWorkGrid($('labs-work'));
+      helpGrid($('labs-industries'), D.industries.slice(0, 6).map((i) => [i.name, i.slug]));
     },
     films() {
       occasionsGrid($('films-occasions'));
+      faqList($('films-faq'), D.faqs.slice(0, 4));
       SS.content().then((c) => {
         packagesBlock($('films-packages'), c.packages);
-        SS.renderReelWall($('films-reels'), c.reels);
+        SS.renderReelWall($('films-reels'), c.reels, { mixed: true, pageSize: 6 });
       });
     },
     start() {
-      // Carry anything passed in (e.g. Reach Game picks) on to the chosen form.
       const q = location.search.slice(1);
       if (q) SS.$$('[data-keepq]').forEach((a) => (a.href += (a.href.includes('?') ? '&' : '?') + q));
     },
     contact() {
-      const C = window.SS_CONFIG || {};
       const items = [];
-      if (C.WHATSAPP) items.push(`<a class="btn btn-ghost" href="${SS.whatsapp()}" target="_blank" rel="noopener">WhatsApp us</a>`);
       if (C.EMAIL) items.push(`<a class="btn btn-ghost" href="mailto:${esc(C.EMAIL)}">${esc(C.EMAIL)}</a>`);
       items.push(`<a class="btn btn-ghost" href="${esc(C.INSTAGRAM_FILMS)}" target="_blank" rel="noopener">@shootingstars_films</a>`);
       items.push(`<a class="btn btn-ghost" href="${esc(C.INSTAGRAM_LABS)}" target="_blank" rel="noopener">@shootingstars_marketinglabs</a>`);
       $('contact-direct').innerHTML = items.join('');
     },
+    about() { whyList($('about-why')); },
     work() {
-      const f = SS.param('f');
-      projectsList($('work-projects'), $('work-filters'), ['labs', 'films', 'both'].includes(f) ? f : 'all');
-      SS.content().then((c) => SS.renderReelWall($('work-reels'), c.reels, { pageSize: 9 }));
+      // the brief's six categories → reels (by category) or marketing concept projects
+      const CATS = [
+        ['all', 'All'], ['marketing', 'Marketing & Branding', { projects: ['labs', 'both'] }], ['digital', 'Websites & Digital Campaigns', { projects: ['labs'] }],
+        ['commercial', 'Commercial Films', { reels: ['brand', 'automotive', 'movies', 'photography'] }], ['weddings', 'Weddings & Functions', { reels: ['weddings', 'celebrations'] }],
+        ['events', 'Events & Sports', { reels: ['sports', 'corporate', 'store'] }], ['reels', 'Reels & Social Content', { reels: ['featured', 'latest', 'store', 'brand'] }]
+      ];
+      const f0 = CATS.some(([k]) => k === SS.param('f')) ? SS.param('f') : 'all';
+      $('work-filters').innerHTML = CATS.map(([k, v]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === f0}">${v}</button>`).join('');
+      SS.content().then((c) => {
+        const draw = (k) => {
+          const rule = (CATS.find((x) => x[0] === k) || [])[2];
+          const reels = !rule ? c.reels : rule.reels ? c.reels.filter((r) => rule.reels.includes(r.category)) : [];
+          const projects = !rule ? D.projects : rule.projects ? D.projects.filter((p) => rule.projects.includes(p.type)) : [];
+          $('work-reels-wrap').hidden = !reels.length; $('work-projects-wrap').hidden = !projects.length;
+          if (reels.length) SS.renderReelWall($('work-reels'), reels, { mixed: true, pageSize: 9, filters: false });
+          $('work-projects').innerHTML = projects.map(projectCard).join('');
+          SS.reveal($('work-projects'));
+        };
+        $('work-filters').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-f]'); if (!b) return;
+          SS.$$('[data-f]', $('work-filters')).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          draw(b.dataset.f);
+        });
+        draw(f0);
+      });
     },
     service() {
       const s = D.services.find((x) => x.slug === SS.param('s')) || D.services[0];
-      setTitle(s.name);
+      setTitle(s.name, s.intro + ' ' + s.output + ' Shooting Stars Marketing Labs.', 's', s.slug);
       $('svc-crumb').textContent = s.name;
       $('svc-title').textContent = s.name;
       $('svc-intro').textContent = s.intro;
+      $('svc-who').textContent = s.who;
       $('svc-problem').textContent = s.problem;
-      $('svc-output').textContent = s.output;
+      $('svc-includes').innerHTML = s.includes.map((x) => `<li>${esc(x)}</li>`).join('');
       SS.$$('[data-svc-link]').forEach((a) => (a.href = 'proposal.html?service=' + encodeURIComponent(s.name)));
-      $('svc-related').href = 'labs.html#work';
-      servicesGrid($('svc-more'), 9);
-      SS.$$('#svc-more a').forEach((a) => { if (a.href.endsWith('s=' + s.slug)) a.remove(); });
+      const wa = $$1('[data-svc-wa]');
+      if (wa && C.WHATSAPP) wa.outerHTML = `<a class="btn btn-ghost" href="${SS.whatsapp(`Hi Shooting Stars, I would like to know more about ${s.name}.`)}" target="_blank" rel="noopener">Ask on WhatsApp</a>`;
+      faqList($('svc-faq'), [
+        ['How much does it cost?', 'It depends on the work. After a free call we send a clear quote. No hidden charges.'],
+        ['How long does it take?', 'We agree the timeline with you before we start.'],
+        ['Can I add other services?', 'Yes. Tell us everything you need in one request.']
+      ]);
+      servicesGrid($('svc-more'), D.services.filter((x) => x !== s).slice(0, 6));
     },
-    industries() { industriesGrid($('ind-grid')); },
+    industries() {
+      $('ind-grid').innerHTML = D.industries.map((i) => `<a class="card card-link reveal help" href="industry.html?i=${i.slug}">${SS.icon(i.icon)}<h3>${esc(i.name)} <span class="arr">↗</span></h3><p>${esc(i.intro)}</p><div class="tags">${i.svcs.map((n) => `<span class="tag">${esc(n)}</span>`).join('')}</div></a>`).join('');
+    },
     industry() {
-      const i = D.industries.find((x) => x.slug === SS.param('i')) || D.industries[6];
-      setTitle(i.name);
+      const i = D.industries.find((x) => x.slug === SS.param('i')) || D.industries[D.industries.length - 1];
+      setTitle(i.name + ' marketing', i.intro + ' ' + i.svcs.join(', ') + ' for ' + i.name.toLowerCase() + '.', 'i', i.slug);
       $('ind-crumb').textContent = i.name;
       $('ind-title').textContent = i.name;
       $('ind-intro').textContent = i.intro;
       SS.$$('[data-ind-link]').forEach((a) => (a.href = 'proposal.html?industry=' + encodeURIComponent(i.name)));
+      servicesGrid($('ind-services'), i.svcs.map(svcBy).filter(Boolean));
+      $('ind-note').hidden = i.slug !== 'hospitals-and-clinics';
       const st = $('ind-stages');
-      if (i.slug === 'startups-and-emerging-businesses') {
-        st.innerHTML = `<h2 class="h2">What stage is your business at?</h2><div class="filters mt-m" role="group" aria-label="Business stage">${D.startupStages.map(([n], k) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${k === 0}">${esc(n)}</button>`).join('')}</div><div class="card" id="ind-stage-text">${esc(D.startupStages[0][1])}</div>`;
+      if (i.slug === 'new-businesses-and-startups') {
+        st.innerHTML = `<h2 class="h2">What stage are you at?</h2><div class="filters mt-m" role="group" aria-label="Business stage">${D.startupStages.map(([n], k) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${k === 0}">${esc(n)}</button>`).join('')}</div><div class="card" id="ind-stage-text">${esc(D.startupStages[0][1])}</div>`;
         st.addEventListener('click', (e) => {
           const b = e.target.closest('[data-k]'); if (!b) return;
           SS.$$('[data-k]', st).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
           $('ind-stage-text').textContent = D.startupStages[+b.dataset.k][1];
         });
       } else st.remove();
-      servicesGrid($('ind-services'), 6);
     },
     project() {
       const p = D.projects.find((x) => x.slug === SS.param('p'));
       if (!p) return notFound($('main'), 'project');
-      setTitle(p.title);
+      setTitle(p.title, p.desc, 'p', p.slug);
       $('prj-crumb').textContent = p.title;
-      $('prj-type').textContent = p.type.toUpperCase() + ' / EXAMPLE PROJECT';
+      $('prj-type').textContent = 'CONCEPT PROJECT · ' + p.industry.toUpperCase();
       $('prj-title').textContent = p.title;
-      $('prj-lead').textContent = p.industry + ' · ' + p.desc;
+      $('prj-lead').textContent = p.desc + '.';
       $('prj-art').outerHTML = SS.ill(SS.illFor.project[p.slug] || 'rocket', p.title).replace('class="ill"', 'class="ill wide"');
       $('prj-lab').textContent = p.type === 'films' ? 'Not part of this project.' : 'Strategy, messaging, channels.';
       $('prj-film').textContent = p.type === 'labs' ? 'Not part of this project.' : 'Planning, shoot, edit.';
       $('prj-tags').innerHTML = p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join(' ');
-      const more = D.projects.filter((x) => x !== p).slice(0, 3);
-      $('prj-more').innerHTML = more.map((x) => `<a class="card card-link" href="project.html?p=${x.slug}"><span class="eyebrow">${esc(x.industry)}</span><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p></a>`).join('');
+      $('prj-more').innerHTML = D.projects.filter((x) => x !== p).slice(0, 3).map(projectCard).join('');
     },
     shoot() {
-      const o = D.occasions.find((x) => x.slug === SS.param('t')) || D.occasions.find((x) => x.slug === 'sports-leagues');
-      setTitle(o.name);
+      const o = D.occasions.find((x) => x.slug === SS.param('t')) || D.occasions[0];
+      setTitle(o.name, o.work + '. Phone reels or cinema-camera production by Shooting Stars Films.', 't', o.slug);
       $('sh-crumb').textContent = o.name;
       $('sh-title').textContent = o.name;
-      $('sh-intro').textContent = D.shootIntro[o.slug] || D.shootIntro._default;
-      SS.$$('[data-sh-link]').forEach((a) => (a.href = 'enquiry.html?shoot=' + o.slug));
+      $('sh-intro').textContent = D.shootIntro[o.slug] || o.work + '.';
+      SS.$$('[data-sh-link]').forEach((a) => (a.href = 'enquiry.html?type=' + encodeURIComponent(o.form)));
+      const wa = $$1('[data-sh-wa]');
+      if (wa && C.WHATSAPP) wa.outerHTML = `<a class="btn btn-ghost" href="${SS.whatsapp(`Hi Shooting Stars, I am looking for ${o.name.toLowerCase()} photography and video. Can you share availability and price?`)}" target="_blank" rel="noopener">Ask on WhatsApp</a>`;
+      SS.$$('[data-contact-buttons]').forEach((el) => (el.dataset.wa = `Hi Shooting Stars, I am looking for ${o.name.toLowerCase()} photography and video.`));
       const weddings = o.slug === 'weddings-and-functions';
       SS.content().then((c) => {
         const list = SS.visibleReels(c.reels).filter((r) => r.category === o.reelCategory || (o.reelCategory === 'brand' && r.category === 'automotive'));
         if (list.length) SS.renderReelWall($('sh-reels'), list, { filters: false });
         else $('sh-reels-section').hidden = true;
-        // The wedding constellation lives on the wedding shoots page only.
         if (weddings) { $('sh-constellation-section').hidden = false; SS.renderConstellation($('sh-constellation'), c.reels); }
       });
     },
@@ -319,11 +350,10 @@
         SS.reveal($('jobs'));
       });
     },
-    faq() {
-      $('faq-list').innerHTML = D.faqs.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
-    }
+    faq() { faqList($('faq-list'), D.faqs); }
   };
 
   if (pages[page]) pages[page]();
+  contactBits();
   SS.reveal();
 })();

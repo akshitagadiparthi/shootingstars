@@ -53,9 +53,11 @@
     'Growth Strategy': `<div class="m-growth"><svg viewBox="0 0 120 60" preserveAspectRatio="none"><path class="ar" d="M0 52 L20 46 L40 48 L60 34 L80 30 L100 16 L120 8 L120 60 L0 60Z"/><path d="M0 52 L20 46 L40 48 L60 34 L80 30 L100 16 L120 8"/></svg><span>Enquiries · last 6 months</span></div>`
   };
   SS.mock = (name) => M[name] ? `<div class="mock" aria-hidden="true">${M[name]}</div>` : '';
+  /** just the line drawing, for small icons */
+  SS.icon = (theme) => `<svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${P[theme] || P.rocket}</svg>`;
   SS.illFor = {
     project: { 'healthcare-brand-presence': 'healthcare', 'retail-store-launch': 'store', 'consumer-product-campaign': 'product', 'sports-league-coverage': 'sports', 'b2b-brand-storytelling': 'factory', 'mvp-product-launch': 'rocket' },
     service: { 'Brand Identity': 'pen', 'Social Media': 'social', 'Websites': 'browser', 'Performance Marketing': 'chart', 'Lead Generation & Calling': 'phone', 'Growth Strategy': 'growth', 'Content Production': 'camera', 'E-commerce Onboarding': 'product', 'Print & Brochures': 'pen' },
-    occasion: { 'store-launch': 'store', 'brand-and-product': 'camera', 'weddings-and-functions': 'rings', 'sports-leagues': 'sports', 'real-estate': 'house', 'corporate-events': 'mic', 'movie-promotions': 'clapper', 'birthday-and-parties': 'cake' }
+    occasion: { 'instant-reels': 'social', 'birthdays-and-parties': 'cake', 'store-launches': 'store', 'commercial-and-brand-shoots': 'camera', 'product-photography': 'product', 'sports-coverage': 'sports', 'store-launch': 'store', 'brand-and-product': 'camera', 'weddings-and-functions': 'rings', 'sports-leagues': 'sports', 'real-estate': 'house', 'corporate-events': 'mic', 'movie-promotions': 'clapper', 'birthday-and-parties': 'cake' }
   };
 })();

@@ -3,20 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Our Work · Shooting Stars Media</title>
-<meta name="description" content="See the work. Understand the thinking. Reels, films and campaigns by Shooting Stars Media.">
+<title>Our Work: Reels, Films, Branding & Campaigns · Shooting Stars Media</title>
+<meta name="description" content="Our work: brand films, Instagram reels, weddings, events and marketing projects by Shooting Stars Media.">
 <meta name="theme-color" content="#f6f4ef">
+<link rel="canonical" href="https://www.shootingstars.co.in/work.html">
 <link rel="icon" href="assets/brand/icon-monogram.svg" type="image/svg+xml">
 <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Shooting Stars Media">
-<meta property="og:title" content="Our Work · Shooting Stars Media">
-<meta property="og:description" content="See the work. Understand the thinking. Reels, films and campaigns by Shooting Stars Media.">
-<meta property="og:image" content="assets/brand/og-image.jpg">
+<meta property="og:title" content="Our Work: Reels, Films, Branding & Campaigns · Shooting Stars Media">
+<meta property="og:description" content="Our work: brand films, Instagram reels, weddings, events and marketing projects by Shooting Stars Media.">
+<meta property="og:url" content="https://www.shootingstars.co.in/work.html">
+<meta property="og:image" content="https://www.shootingstars.co.in/assets/brand/og-image.jpg">
+<meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://www.instagram.com">
+<link rel="preconnect" href="https://static.cdninstagram.com">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="dns-prefetch" href="https://script.googleusercontent.com">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body data-page="work">
@@ -24,21 +32,34 @@
 <section class="page-hero"><div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">›</span><span aria-current="page">Our Work</span></nav>
 <span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> OUR WORK</span>
-<h1 class="h1 mt-s">The <span class="chrome">work.</span></h1>
+<h1 class="h1 mt-s">Our work. <span class="chrome">Your possibilities.</span></h1>
+<p class="lead">Explore the brands, businesses and moments we have helped bring to life.</p>
 </div></section>
 <section class="section-tight"><div class="wrap">
-  <div class="section-head"><div class="stack"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> SHOOTING STARS FILMS</span><h2 class="h2">Real <span class="chrome">shoots.</span></h2></div><a class="btn btn-ghost" href="enquiry.html">Get a quote ↗</a></div>
-  <div id="work-reels"></div>
+  <div class="filters" id="work-filters" role="group" aria-label="Choose a category"></div>
+  <div id="work-reels-wrap"><div id="work-reels"></div></div>
+  <div id="work-projects-wrap"><div class="grid g3 compact-m mt-m" id="work-projects"></div><p class="note mt-m">Concept projects show the kind of work we do. They are not client results.</p></div>
 </div></section>
-<section class="section"><div class="wrap">
-  <div class="section-head"><div class="stack"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> PROJECTS</span><h2 class="h2">Selected projects</h2></div></div>
-  <div class="filters" id="work-filters" role="group" aria-label="Filter projects"></div>
-  <div class="grid g3" id="work-projects"></div>
-  <p class="note mt-m">Sample projects. Client work coming soon.</p>
+<section class="section" id="contact"><div class="wrap">
+  <div class="contact-band reveal">
+    <div class="stack">
+      <span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> TALK TO US</span>
+      <h2 class="h2">Like what <span class="chrome">you see?</span></h2>
+      <p class="lead">Tell us what you need. We will show you similar work.</p>
+      <div class="row" data-contact-buttons data-wa="Hi Shooting Stars, I saw your work and would like to discuss a project."></div>
+      <div class="row"><a class="btn btn-ghost" href="start.html">Get a quote ↗</a></div>
+      <p class="where small muted" data-where></p>
+    </div>
+    <form class="card form callback" id="form-callback-band" novalidate>
+  <strong class="h3">Request a callback</strong>
+  <label class="field"><span>Your name *</span><input type="text" name="name" required maxlength="120" autocomplete="name"></label>
+  <label class="field"><span>Phone or WhatsApp *</span><input type="tel" name="phone" required maxlength="20" pattern="[\d\s+\-\(\)]{7,20}" autocomplete="tel" inputmode="tel" placeholder="Phone or WhatsApp number"></label>
+  <label class="field"><span>I need help with</span><select name="need"><option>Marketing for my business</option><option>A photo or video shoot</option><option>Not sure yet</option></select></label>
+  <label class="check"><input type="checkbox" name="consent" value="yes" required><span>You may contact me about this request (<a href="privacy.html" target="_blank">privacy</a>).</span></label>
+  <button class="btn btn-primary" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> Call me back</button>
+</form>
+  </div>
 </div></section>
-<section class="section"><div class="wrap"><div class="cta-band reveal split">
-<div class="stack" style="max-width:640px"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> START A PROJECT</span><h2 class="h2">Let’s make <span class="chrome">something.</span></h2></div>
-<div class="row"><a class="btn btn-primary" href="proposal.html">Marketing proposal →</a><a class="btn btn-ghost" href="enquiry.html">Shoot quote →</a></div></div></div></section>
 </main>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/data.js"></script>
@@ -46,5 +67,6 @@
 <script src="assets/js/art.js"></script>
 <script src="assets/js/reels.js"></script>
 <script src="assets/js/pages.js"></script>
+<script src="assets/js/forms.js"></script>
 </body>
 </html>

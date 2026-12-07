@@ -36,7 +36,7 @@ var HEADERS = {
     'Experience (yrs)', 'Skills', 'Portfolio links', 'Role in projects', 'Rates', 'Equipment', 'Commitments accepted', 'Source', 'Form page'],
   Reels: ['Instagram link or code', 'Category', 'Title', 'Chapter (weddings)', 'Featured', 'Visible', 'Order', 'Poster image URL (optional)', 'Video file URL (MP4, optional)', 'Plays in Instagram player'],
   Jobs: ['Title', 'Location', 'Type', 'Description', 'Active', 'Order'],
-  Packages: ['Mode', 'Category', 'Title', 'Tag', 'Price', 'Price note', 'Description', 'Features (one per line)', 'Popular', 'Visible', 'Order'],
+  Packages: ['Mode', 'Category', 'Title', 'Tag', 'Price', 'Price note', 'Description', 'Features (one per line)', 'Popular', 'Visible', 'Order', 'Suitable for', 'Delivery time', 'Extra charges'],
   Settings: ['Setting', 'Value', 'What it does']
 };
 
@@ -199,12 +199,14 @@ function validUrl_(s) { return /^https?:\/\/[^\s]+\.[^\s]+/i.test(String(s || ''
 /* ======================= form submissions ======================= */
 
 var REQUIRED = {
-  labs: ['name', 'business', 'industry', 'email', 'phone', 'challenge', 'consent'],
-  films: ['production', 'shoot_type', 'package', 'shoot_date', 'location', 'name', 'phone', 'consent'],
+  // short forms: a name and a number is enough to call someone back
+  labs: ['name', 'phone', 'consent'],
+  films: ['shoot_type', 'name', 'phone', 'consent'],
+  callback: ['name', 'phone', 'consent'],
   job: ['name', 'email', 'role', 'city', 'cv_link', 'consent'],
   freelance: ['name', 'email', 'phone', 'city', 'work_status', 'availability', 'work_mode', 'skills', 'portfolio', 'commitment_assignments', 'commitment_lawful', 'consent']
 };
-var PREFIX = { labs: 'LB', films: 'FI', job: 'JB', freelance: 'FN' };
+var PREFIX = { labs: 'LB', films: 'FI', callback: 'CB', job: 'JB', freelance: 'FN' };
 
 function handleSubmit_(body) {
   var type = body.type;
@@ -243,7 +245,7 @@ function handleSubmit_(body) {
   var result;
   try {
     var ref = nextRef_(PREFIX[type]);
-    if (type === 'labs' || type === 'films') result = writeEnquiry_(type, ref, d, meta, now, s);
+    if (type === 'labs' || type === 'films' || type === 'callback') result = writeEnquiry_(type, ref, d, meta, now, s);
     else if (type === 'job') result = writeCareer_(ref, d, meta, now);
     else result = writeFreelance_(ref, d, meta, now);
   } finally {
@@ -265,8 +267,8 @@ function nextRef_(prefix) {
 }
 
 function source_(meta) {
-  if (meta.from === 'catch-game') return 'mini game';
-  if (meta.from === 'wish') return 'caught-star wish';
+  var FROM = { 'catch-game': 'mini game', 'wish': 'caught-star wish', 'prompt': '1-minute prompt' };
+  if (FROM[meta.from]) return FROM[meta.from];
   if (meta.utm_source) return meta.utm_source;
   if (meta.referrer) { var m = /^https?:\/\/([^/]+)/.exec(meta.referrer); return m ? m[1].replace(/^www\./, '') : 'referral'; }
   return 'direct';
@@ -279,10 +281,10 @@ function writeEnquiry_(type, ref, d, meta, now, s) {
   var rb = respondBy_(now, s);
   var src = source_(meta);
   var row = [
-    ref, now, films ? 'Films' : 'Marketing Labs', 'New', priority, rb.date,
+    ref, now, films ? 'Films' : type === 'callback' ? 'Callback' : 'Marketing Labs', 'New', priority, rb.date,
     clean_(d.name, 120), clean_(d.phone, 30), clean_(d.email, 160),
-    clean_(d.business, 160), clean_(d.industry, 120), clean_(d.industry_details, 200), clean_(d.services, 600), clean_(d.challenge),
-    clean_(d.production, 80), clean_(d.shoot_type, 80), clean_(d.package, 80), clean_(d.shoot_date, 10), clean_(d.location, 200), clean_(d.date_flexibility, 80), clean_(d.notes),
+    clean_(d.business, 160), clean_(d.industry, 120), clean_(d.industry_details, 200), clean_(type === 'callback' ? d.need : d.services, 600), clean_(d.challenge),
+    clean_(d.production, 80), clean_(d.shoot_type, 80), clean_(d.package, 80), clean_(d.shoot_date || (d.date_unknown ? 'Not fixed yet' : ''), 13), clean_(d.location, 200), clean_(d.date_flexibility, 80), clean_(d.notes),
     clean_(src, 80), clean_(meta.utm_source, 80), clean_(meta.utm_medium, 80), clean_(meta.utm_campaign, 120), clean_(meta.referrer, 300), clean_(meta.landing, 200), clean_(meta.page, 200)
   ];
   sheet_(TAB.ENQ).appendRow(row);
@@ -307,14 +309,14 @@ function writeFreelance_(ref, d, meta, now) {
 
 var LABELS = {
   name: 'Name', phone: 'Phone', email: 'Email', business: 'Business', industry: 'Industry', industry_details: 'Industry details',
-  services: 'Services', challenge: 'Challenge', production: 'Production', shoot_type: 'Shoot', package: 'Package', shoot_date: 'Shoot date',
+  services: 'Needs', need: 'Needs help with', challenge: 'Details', production: 'Production', shoot_type: 'Shoot', package: 'Package', shoot_date: 'Shoot date',
   location: 'Location', date_flexibility: 'If the date is unavailable', notes: 'Notes', role: 'Role', city: 'City', cv_link: 'CV',
   portfolio: 'Portfolio', work_status: 'Work status', availability: 'Availability', work_mode: 'Work mode', experience: 'Experience (yrs)',
   skills: 'Skills', role_in_projects: 'Role in projects', rates: 'Rates', equipment: 'Equipment'
 };
 
 function recipients_(type, s) {
-  var v = type === 'labs' ? s.LABS_TEAM_EMAIL : type === 'films' ? s.FILMS_TEAM_EMAIL : s.CAREERS_TEAM_EMAIL;
+  var v = type === 'labs' ? s.LABS_TEAM_EMAIL : type === 'films' ? s.FILMS_TEAM_EMAIL : type === 'callback' ? (s.LABS_TEAM_EMAIL || s.FILMS_TEAM_EMAIL) : s.CAREERS_TEAM_EMAIL;
   v = String(v || '').trim();
   return v || Session.getEffectiveUser().getEmail();
 }
@@ -322,7 +324,7 @@ function recipients_(type, s) {
 function notifyTeam_(type, res, d, s) {
   var to = recipients_(type, s);
   if (!to) return;
-  var what = { labs: 'Marketing Labs proposal', films: 'Films shoot enquiry', job: 'Job application', freelance: 'Freelance registration' }[type];
+  var what = { labs: 'Marketing enquiry', films: 'Shoot enquiry', callback: 'Callback request', job: 'Job application', freelance: 'Freelance registration' }[type];
   var subject = '[' + res.ref + '] ' + (res.priority ? res.priority + ' · ' : '') + what + ' — ' + String(d.name || '').slice(0, 60) +
     (type === 'films' ? ' · ' + (d.shoot_type || '') + ' · ' + (d.shoot_date || '') : type === 'labs' ? ' · ' + (d.business || '') : '');
   var lines = Object.keys(LABELS).filter(function (k) { return d[k] && String(d[k]).length; }).map(function (k) {
@@ -341,7 +343,8 @@ function notifyTeam_(type, res, d, s) {
 
 function confirmCustomer_(type, res, d, s) {
   var company = s.COMPANY_NAME || 'Shooting Stars Media';
-  var next = type === 'films' ? 'Our Films team will review the date, location, crew and pricing, then send you a quote. Nothing is booked until you approve it.'
+  var next = type === 'callback' ? 'Our team will call you back to understand what you need.'
+    : type === 'films' ? 'We will check availability and call you with the price. Nothing is booked until you confirm.'
     : type === 'labs' ? 'Our team will review the business problem, arrange a discussion and define the scope before sending a tailored proposal.'
       : type === 'job' ? 'The hiring team reviews every application and will contact you if there is a fit.'
         : 'Project offers are shared as opportunities arise; registration does not guarantee assignments.';
@@ -390,7 +393,8 @@ function getContent_() {
         mode: String(r.Mode || 'instant').toLowerCase(), category: String(r.Category || ''), title: String(r.Title), tag: String(r.Tag || ''),
         price: String(r.Price || 'Custom quote'), suffix: String(r['Price note'] || ''), desc: String(r.Description || ''),
         features: String(r['Features (one per line)'] || '').split(/\n|;/).map(function (x) { return x.trim(); }).filter(String),
-        popular: bool_(r.Popular), visible: r.Visible === '' ? true : bool_(r.Visible), order: num_(r.Order, r._row)
+        popular: bool_(r.Popular), visible: r.Visible === '' ? true : bool_(r.Visible), order: num_(r.Order, r._row),
+        for: String(r['Suitable for'] || ''), delivery: String(r['Delivery time'] || ''), extras: String(r['Extra charges'] || '')
       };
     });
   } catch (e) { console.error(e); }
@@ -736,6 +740,6 @@ function seedPackages_(sh) {
     ['professional', 'Wedding & Luxe', 'Pre-Wedding Film', 'PRE-WEDDING', 'Custom quote', '', 'Concept film for the couple.', 'Creative concept\nLocation and lighting\nMusic and edit', false],
     ['professional', 'Sports & Events', 'Sports Documentary', 'LEAGUE FILM', 'Custom quote', '', 'Match-day stories and league recaps.', 'Cinema coverage\nMulti-camera\nInterviews', true],
     ['professional', 'Sports & Events', 'Event Highlight Film', 'LIVE EVENTS', 'Custom quote', '', 'Highlight films for concerts and events.', 'Crew by scale\nPro audio\nCinematic edit', false]
-  ].map(function (r, i) { return r.concat([true, i + 1]); });
-  sh.getRange(2, 1, P.length, 11).setValues(P);
+  ].map(function (r, i) { return r.concat([true, i + 1, '', '', '']); });
+  sh.getRange(2, 1, P.length, 14).setValues(P);
 }

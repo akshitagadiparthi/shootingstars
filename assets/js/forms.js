@@ -8,14 +8,12 @@
   const esc = SS.esc;
   const opened = Date.now();
 
+  // reel categories (from "Shoot like this" links) → occasion in the shoot form
   const SHOOT_FROM_CATEGORY = {
-    weddings: 'Wedding / Function', sports: 'Sports League — Other', store: 'Store / Product Launch', brand: 'Brand & Product Shoot',
-    automotive: 'Brand & Product Shoot', movies: 'Other / Not Sure', photography: 'Other / Not Sure', celebrations: 'Birthday / House Party',
-    realestate: 'Real Estate', corporate: 'Corporate / Concert', 'store-launch': 'Store / Product Launch', 'brand-and-product': 'Brand & Product Shoot',
-    'weddings-and-functions': 'Wedding / Function', 'sports-leagues': 'Sports League — Other', 'real-estate': 'Real Estate',
-    'corporate-events': 'Corporate / Concert', 'movie-promotions': 'Other / Not Sure', 'birthday-and-parties': 'Birthday / House Party'
+    weddings: 'Wedding / Engagement / Function', celebrations: 'Birthday / Party', sports: 'Sports Event', store: 'Store Launch', brand: 'Commercial / Brand Shoot',
+    automotive: 'Commercial / Brand Shoot', movies: 'Movie Promotion', photography: 'Product Photography', realestate: 'Real Estate', corporate: 'Corporate Event', featured: 'Instant Reel'
   };
-  const LABELS = { labs: 'Marketing Labs proposal', films: 'Films shoot enquiry', job: 'Job application', freelance: 'Freelance network registration' };
+  const LABELS = { labs: 'Marketing enquiry', films: 'Shoot enquiry', callback: 'Callback request', job: 'Job application', freelance: 'Freelance network registration' };
 
   function collect(form) {
     const out = {};
@@ -50,17 +48,17 @@
     wrap.className = 'card success';
     wrap.setAttribute('role', 'status');
     wrap.setAttribute('tabindex', '-1');
-    const next = type === 'films'
-      ? 'We’ll call you with a quote. Nothing is booked until you approve it.'
-      : type === 'labs'
-        ? 'We’ll call to discuss, then send a proposal.'
-        : type === 'job'
-          ? 'Thanks. We’ll be in touch if it’s a fit.'
-          : 'Thanks. We’ll send offers that fit your skills.';
-    wrap.innerHTML = `<span class="eyebrow">${SS.star} Received</span><div class="ref chrome">${esc(res.ref || 'Thank you')}</div>
-      <p class="lead">${esc(next)}</p>
-      ${res.respondBy ? `<p class="muted">We aim to contact you ${esc(res.respondBy)}.</p>` : ''}
-      <div class="row"><a class="btn btn-ghost" href="work.html">See our work</a><a class="btn btn-ghost" href="index.html">Back to home</a></div>`;
+    const steps = {
+      films: ['We check the date and team.', 'We call you with the price.', 'You confirm. Then it is booked.'],
+      labs: ['Our team calls you.', 'We understand what you need.', 'We share a plan and price.'],
+      callback: ['We call you back.', 'We understand what you need.', 'We share the next steps.'],
+      job: ['The hiring team reviews it.', 'We contact you if it’s a fit.'],
+      freelance: ['We review your work.', 'We send offers that fit your skills.']
+    }[type] || [];
+    wrap.innerHTML = `<span class="eyebrow">${SS.star} Received · we have your request</span><div class="ref chrome">${esc(res.ref || 'Thank you')}</div>
+      ${res.respondBy ? `<p class="lead">We will contact you ${esc(res.respondBy)}.</p>` : ''}
+      ${steps.length ? `<ol class="next">${steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+      <div class="row">${SS.contactButtons ? SS.contactButtons('Hi Shooting Stars, I just sent an enquiry' + (res.ref && res.ref !== 'Thank you' ? ' (' + res.ref + ')' : '') + '.') : ''}<a class="btn btn-ghost" href="work.html">See our work</a></div>`;
     form.replaceWith(wrap);
     wrap.focus();
     window.scrollTo({ top: wrap.getBoundingClientRect().top + window.scrollY - 110, behavior: SS.reduce ? 'auto' : 'smooth' });
@@ -111,28 +109,50 @@
     sel.value = val;
   }
 
-  /* ---------- Marketing Labs proposal ---------- */
+  /** "You picked: …" line, so nobody has to choose the same thing twice. */
+  function picked(form, text) {
+    const el = form.querySelector('[data-picked]');
+    if (!el || !text) return;
+    el.hidden = false;
+    el.innerHTML = `${SS.star} You picked: <b>${esc(text)}</b>`;
+  }
+  function hidden(form, name, value) {
+    const i = document.createElement('input');
+    i.type = 'hidden'; i.name = name; i.value = value;
+    form.append(i);
+  }
+
+  /* ---------- Marketing enquiry (name + phone is enough) ---------- */
   const labs = document.getElementById('form-labs');
   if (labs) {
     honeypot(labs);
     const q = new URLSearchParams(location.search);
-    q.getAll('service').forEach((s) => SS.$$('input[name="services"]', labs).forEach((c) => { if (c.value === s) c.checked = true; }));
-    setSelect(labs.querySelector('[name="industry"]'), q.get('industry'));
+    const svc = q.getAll('service').filter(Boolean);
+    svc.forEach((s) => hidden(labs, 'services', s));
+    const need = q.get('need');
+    if (need) SS.$$('input[name="services"]', labs).forEach((c) => { if (c.value.toLowerCase().startsWith(need.toLowerCase().slice(0, 18))) c.checked = true; });
+    const ind = q.get('industry');
+    if (ind) hidden(labs, 'industry_details', ind);
+    picked(labs, svc.concat(ind ? [ind] : []).join(' · ') || '');
     bind(labs, 'labs');
   }
 
-  /* ---------- Films shoot enquiry (two steps) ---------- */
+  /* ---------- Shoot enquiry (one step) ---------- */
   const films = document.getElementById('form-films');
   if (films) {
     honeypot(films);
     const q = new URLSearchParams(location.search);
     const date = films.querySelector('[name="shoot_date"]');
+    const unknown = films.querySelector('[name="date_unknown"]');
     const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     date.min = today();
-    setSelect(films.querySelector('[name="shoot_type"]'), SHOOT_FROM_CATEGORY[q.get('shoot')] || q.get('type'));
-    setSelect(films.querySelector('[name="package"]'), q.get('package'));
+    const type = q.get('type') || SHOOT_FROM_CATEGORY[q.get('shoot')];
+    setSelect(films.querySelector('[name="shoot_type"]'), type);
+    const pkg = q.get('package');
+    setSelect(films.querySelector('[name="package"]'), pkg);
     const mode = q.get('mode');
-    if (mode) SS.$$('input[name="production"]', films).forEach((r) => { if (r.value.toLowerCase().startsWith(mode.toLowerCase())) r.checked = true; });
+    if (mode) SS.$$('input[name="production"]', films).forEach((r) => { r.checked = r.value.toLowerCase().startsWith(mode.toLowerCase()); });
+    picked(films, [pkg && pkg + ' package', type].filter(Boolean).join(' · '));
 
     let settings = window.SS_DATA.settings;
     SS.content().then((c) => { settings = c.settings || settings; updatePriority(); });
@@ -147,41 +167,29 @@
       const d = days(date.value);
       if (d === null) return null;
       if (d < 0) return { kind: 'invalid', label: 'Please choose today or a future date', d };
-      if (d <= settings.superUrgentMaxDays) return { kind: 'super', label: 'Super Urgent', d };
-      if (d <= settings.priorityMaxDays) return { kind: 'urgent', label: 'Priority', d };
-      return { kind: 'regular', label: 'Regular', d };
+      if (d <= settings.superUrgentMaxDays) return { kind: 'super', label: 'Urgent', d };
+      if (d <= settings.priorityMaxDays) return { kind: 'urgent', label: 'Soon', d };
+      return { kind: 'regular', label: 'Planned', d };
     }
     function updatePriority() {
       const p = priority();
+      box.hidden = !p;
       box.className = 'priority' + (p ? ' ' + p.kind : '');
-      box.innerHTML = !p ? 'Pick a date to see your priority.'
-        : p.kind === 'invalid' ? 'Pick today or a later date.'
-          : `<b>${p.label}</b> · ${p.d === 0 ? 'today' : p.d + ' day' + (p.d === 1 ? '' : 's') + ' away'}.`;
+      box.innerHTML = !p ? '' : p.kind === 'invalid' ? 'Pick today or a later date.'
+        : `<b>${p.label}</b> · ${p.d === 0 ? 'today' : p.d + ' day' + (p.d === 1 ? '' : 's') + ' away'}. We will check the team’s availability first.`;
     }
-    date.addEventListener('input', updatePriority);
+    date.addEventListener('input', () => { if (date.value) unknown.checked = false; updatePriority(); });
+    unknown.addEventListener('change', () => { if (unknown.checked) { date.value = ''; updatePriority(); } });
     updatePriority();
-
-    const s1 = films.querySelector('[data-step="1"]'), s2 = films.querySelector('[data-step="2"]');
-    const bar = films.querySelector('.progress i'), count = films.querySelector('[data-count]'), title = films.querySelector('[data-steptitle]');
-    function stage(n) {
-      s1.hidden = n !== 1; s2.hidden = n !== 2;
-      bar.style.width = n === 1 ? '50%' : '100%';
-      count.textContent = n + ' of 2';
-      title.textContent = n === 1 ? 'Step 1 · Your shoot' : 'Step 2 · Your details';
-      (n === 1 ? s1 : s2).querySelector('input, select, textarea').focus({ preventScroll: true });
-      films.scrollIntoView({ behavior: SS.reduce ? 'auto' : 'smooth', block: 'start' });
-    }
-    films.querySelector('[data-next]').addEventListener('click', () => {
-      for (const el of SS.$$('input, select, textarea', s1)) { if (!el.reportValidity()) return; }
+    bind(films, 'films', () => {
       const p = priority();
-      if (p && p.kind === 'invalid') { date.setCustomValidity('Please choose today or a future date.'); date.reportValidity(); date.setCustomValidity(''); return; }
-      const v = (n) => esc((films.querySelector(`[name="${n}"]:checked`) || films.querySelector(`[name="${n}"]`) || {}).value || '—');
-      films.querySelector('[data-summary]').innerHTML = `<div><small>Production</small>${v('production')}</div><div><small>Shoot</small>${v('shoot_type')}</div><div><small>Package preference</small>${v('package')}</div><div><small>Preferred date</small>${v('shoot_date')}${p ? ' · ' + esc(p.label) : ''}</div><div><small>Location</small>${v('location')}</div>`;
-      stage(2);
+      if (p && p.kind === 'invalid') { date.setCustomValidity('Please choose today or a future date.'); date.reportValidity(); date.setCustomValidity(''); return false; }
+      return true;
     });
-    films.querySelector('[data-back]').addEventListener('click', () => stage(1));
-    bind(films, 'films');
   }
+
+  /* ---------- callback request (home, contact and every page's contact band) ---------- */
+  SS.$$('form.callback').forEach((f) => { honeypot(f); bind(f, 'callback'); });
 
   /* ---------- job application ---------- */
   const job = document.getElementById('form-job');

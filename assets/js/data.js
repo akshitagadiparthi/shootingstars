@@ -5,35 +5,74 @@
  * "Jobs" and "Packages" tabs replace them live.
  */
 window.SS_DATA = (function () {
-  const slug = (s) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
   /* ---------- Marketing Labs ---------- */
+  // key = internal id (pictures, mockups); name = what customers read
   const services = [
-    ['Brand Identity', 'A brand people recognise and trust.', 'Mixed messages and visuals confuse customers.', 'Strategy, identity, messaging, guidelines.'],
-    ['Social Media', 'Consistent, on-brand social channels.', 'Irregular posting erodes trust.', 'Strategy, calendars, design, video, management.'],
-    ['Websites', 'A site that turns visitors into enquiries.', 'A dated site loses customers.', 'UX, design, build, conversion.'],
-    ['Performance Marketing', 'Ads tied to business goals.', 'Untracked spend can’t improve.', 'Planning, creative testing, landing pages, reports.'],
-    ['Lead Generation & Calling', 'Faster replies to every enquiry.', 'Slow follow-up loses leads.', 'Lead handling, calling, CRM, reports.'],
-    ['Content Production', 'Content made for where it runs.', 'Pretty assets alone don’t sell.', 'Photo, video, reels, campaigns.'],
-    ['E-commerce Onboarding', 'Products ready to sell online.', 'Weak listings lose buyers.', 'Product shoots, listings, catalogues.'],
-    ['Print & Brochures', 'Print that matches your brand.', 'Inconsistent print looks unprofessional.', 'Brochures, profiles, print-ready files.'],
-    ['Growth Strategy', 'Clear, repeatable growth.', 'No measurement, no plan.', 'Audits, positioning, channels, tracking.']
-  ].map(([name, intro, problem, output]) => ({ name, slug: slug(name), intro, problem, output }));
+    { key: 'Brand Identity', name: 'Logo & Branding', intro: 'Give your business a professional look that customers remember.',
+      who: 'New businesses, and businesses that look different everywhere.', problem: 'Customers trust businesses that look professional and consistent.',
+      includes: ['Logo design', 'Colours and fonts', 'Business cards and stationery', 'Brand guide your team can follow'], output: 'Logo, colours, fonts and a simple brand guide.' },
+    { key: 'Social Media', name: 'Social Media Management', intro: 'We create and manage content for your social media pages.',
+      who: 'Businesses that want to post regularly but have no time or team.', problem: 'Pages that post rarely look inactive, and customers move on.',
+      includes: ['Monthly content plan', 'Posts, reels and stories', 'Captions and hashtags', 'Posting and monthly report'], output: 'A monthly plan, posts and reels, posted for you.' },
+    { key: 'Websites', name: 'Website Design', intro: 'A professional website that helps customers find and contact you.',
+      who: 'Businesses with no website, or an old one that brings no enquiries.', problem: 'Customers search online first. No website means fewer calls.',
+      includes: ['Design for phone and computer', 'Your services, photos and prices', 'WhatsApp, call and enquiry buttons', 'Google-friendly setup'], output: 'A fast website with clear contact buttons.' },
+    { key: 'Performance Marketing', name: 'Online Advertising', intro: 'Reach more customers with Google, Instagram and Facebook ads.',
+      who: 'Businesses that want more enquiries, walk-ins or online sales.', problem: 'Ads without a plan spend money and bring the wrong people.',
+      includes: ['Ad plan and budget advice', 'Ad designs and videos', 'Targeting your area and customers', 'Weekly results in simple words'], output: 'Ads, budget advice and simple reports.' },
+    { key: 'Lead Generation & Calling', name: 'Customer Enquiries & Follow-ups', intro: 'Find interested customers and follow up every enquiry.',
+      who: 'Businesses that get enquiries but lose them before they buy.', problem: 'A slow reply loses the customer to someone faster.',
+      includes: ['Enquiry forms and WhatsApp setup', 'Calling and follow-up', 'Simple customer list (CRM)', 'Weekly enquiry report'], output: 'Every enquiry answered and tracked.' },
+    { key: 'Content Production', name: 'Photos, Videos & Reels', intro: 'Professional photos and videos for your business.',
+      who: 'Businesses that need better pictures for social media, menus or ads.', problem: 'Poor photos make good products look ordinary.',
+      includes: ['Product and shop photos', 'Reels and short videos', 'Team and behind-the-scenes content', 'Edited and ready to post'], output: 'Photos and reels ready to post.' },
+    { key: 'E-commerce Onboarding', name: 'Start Selling Online', intro: 'Get your products ready to sell online.',
+      who: 'Shops and brands moving to Amazon, Flipkart, Meesho or their own store.', problem: 'Weak photos and listings mean buyers scroll past.',
+      includes: ['Product photos', 'Listing titles and descriptions', 'Store or marketplace setup', 'Catalogue design'], output: 'Product photos, listings and catalogue.' },
+    { key: 'Print & Brochures', name: 'Brochures & Print Design', intro: 'Professional menus, brochures and promotional materials.',
+      who: 'Restaurants, clinics, schools and shops that hand out printed material.', problem: 'Untidy print makes a business look careless.',
+      includes: ['Menus and brochures', 'Flyers and posters', 'Hoardings and banners', 'Print-ready files'], output: 'Print-ready designs.' },
+    { key: 'Growth Strategy', name: 'Business Marketing Plan', intro: 'Find the right marketing for your business and budget.',
+      who: 'Businesses not sure where to spend on marketing.', problem: 'Spending on everything means nothing works well.',
+      includes: ['Review of your business and competitors', 'Who your customers are', 'Which channels to use', 'A simple monthly plan'], output: 'A clear plan you can follow.' }
+  ].map((x) => ({ ...x, slug: slug(x.name) }));
+
+  // What customers say they need (Marketing page): each opens the right service or the form
+  const needs = [
+    { label: 'I am starting a new business', service: 'Logo & Branding' },
+    { label: 'I want more customers', service: 'Online Advertising' },
+    { label: 'I need someone to manage my social media', service: 'Social Media Management' },
+    { label: 'I need a website', service: 'Website Design' },
+    { label: 'I want to sell products online', service: 'Start Selling Online' },
+    { label: 'I need professional photos and videos', service: 'Photos, Videos & Reels' },
+    { label: 'I need help growing my business', service: 'Business Marketing Plan' },
+    { label: 'I am not sure where to start', service: '' }
+  ];
+
+  const whyUs = [
+    ['Marketing and production under one roof', 'One team plans, shoots and runs it.'],
+    ['Options for every budget', 'From a ₹1,699 reel to full campaigns.'],
+    ['Built around your business', 'We start with what you need, not a fixed package.'],
+    ['Clear communication', 'Simple updates on WhatsApp or a call.'],
+    ['One team from start to finish', 'The same people from planning to delivery.']
+  ];
 
   const labWork = [
-    { service: 'Brand Identity', client: 'Example · Premium brand launch', title: 'BUILT TO\nSTAND OUT.', work: 'Brand identity', tags: ['Brand strategy', 'Visual identity', 'Design'], group: 'strategy' },
-    { service: 'Social Media', client: 'Example · Healthcare brand', title: 'STORIES\nTHAT STICK.', work: 'Healthcare social', tags: ['Social media', 'Content planning', 'Creative'], group: 'content' },
-    { service: 'Websites', client: 'Example · Hospitality business', title: 'A BETTER\nFIRST CLICK.', work: 'Website UX', tags: ['Website', 'UI/UX', 'Content'], group: 'content' },
-    { service: 'Performance Marketing', client: 'Example · Consumer business', title: 'TURN\nATTENTION.', work: 'Campaign concept', tags: ['Performance', 'Ads', 'Analytics'], group: 'growth' },
-    { service: 'Lead Generation & Calling', client: 'Example · Clinic enquiry journey', title: 'DON’T MISS\nTHE LEAD.', work: 'Enquiry follow-up', tags: ['Lead generation', 'Calling', 'CRM'], group: 'growth' },
-    { service: 'Growth Strategy', client: 'Example · Emerging retail brand', title: 'NEXT\nMOVE.', work: 'Go-to-market plan', tags: ['Strategy', 'Research', 'Growth'], group: 'strategy' }
+    { service: 'Logo & Branding', client: 'Concept project · Premium brand launch', title: 'BUILT TO\nSTAND OUT.', work: 'Brand identity', tags: ['Brand strategy', 'Visual identity', 'Design'], group: 'strategy' },
+    { service: 'Social Media Management', client: 'Concept project · Healthcare brand', title: 'STORIES\nTHAT STICK.', work: 'Healthcare social', tags: ['Social media', 'Content planning', 'Creative'], group: 'content' },
+    { service: 'Website Design', client: 'Concept project · Hospitality business', title: 'A BETTER\nFIRST CLICK.', work: 'Website UX', tags: ['Website', 'UI/UX', 'Content'], group: 'content' },
+    { service: 'Online Advertising', client: 'Concept project · Consumer business', title: 'TURN\nATTENTION.', work: 'Campaign concept', tags: ['Performance', 'Ads', 'Analytics'], group: 'growth' },
+    { service: 'Customer Enquiries & Follow-ups', client: 'Concept project · Clinic enquiries', title: 'DON’T MISS\nTHE LEAD.', work: 'Enquiry follow-up', tags: ['Lead generation', 'Calling', 'CRM'], group: 'growth' },
+    { service: 'Business Marketing Plan', client: 'Concept project · Retail brand', title: 'NEXT\nMOVE.', work: 'Go-to-market plan', tags: ['Strategy', 'Research', 'Growth'], group: 'strategy' }
   ];
 
   const process = [
-    ['01 · DISCOVER', 'Share the challenge', 'Who are you missing, and why?'],
-    ['02 · PLAN', 'Pick the right mix', 'Channels, content, production.'],
-    ['03 · EXECUTE', 'Make it', 'Strategy and crew, one brief.'],
-    ['04 · IMPROVE', 'Measure', 'Track leads and results.']
+    ['01', 'Discuss', 'Tell us what you need.'],
+    ['02', 'Plan', 'We recommend the right approach.'],
+    ['03', 'Create', 'Our team brings it to life.'],
+    ['04', 'Deliver', 'You receive the agreed work.']
   ];
 
   const challenges = [
@@ -42,14 +81,19 @@ window.SS_DATA = (function () {
   ];
 
   const industries = [
-    ['Healthcare', 'Patient trust and visibility.'],
-    ['Retail & Consumer', 'Stores and products that sell.'],
-    ['Hospitality & Travel', 'Get discovered. Get booked.'],
-    ['Education', 'Stand out at admissions.'],
-    ['Manufacturing & B2B', 'Credibility for long sales cycles.'],
-    ['E-commerce & D2C', 'Better listings, more conversions.'],
-    ['Startups & Emerging Businesses', 'From idea to traction.']
-  ].map(([name, intro]) => ({ name, slug: slug(name), intro }));
+    ['Hospitals & Clinics', 'Build patient trust and get found locally.', ['Logo & Branding', 'Social Media Management', 'Website Design'], 'healthcare'],
+    ['Retail Stores & Brands', 'Bring more people into your store.', ['Photos, Videos & Reels', 'Online Advertising', 'Social Media Management'], 'store'],
+    ['Hotels, Restaurants & Cafés', 'Food photos, reels and local ads.', ['Photos, Videos & Reels', 'Brochures & Print Design', 'Online Advertising'], 'cake'],
+    ['Schools & Colleges', 'Stand out at admission time.', ['Social Media Management', 'Online Advertising', 'Brochures & Print Design'], 'pen'],
+    ['Factories & Industrial Businesses', 'Look credible to big buyers.', ['Logo & Branding', 'Website Design', 'Photos, Videos & Reels'], 'factory'],
+    ['Online Stores & Brands', 'Better listings, more sales.', ['Start Selling Online', 'Online Advertising', 'Photos, Videos & Reels'], 'product'],
+    ['New Businesses & Startups', 'Launch with the right look and plan.', ['Logo & Branding', 'Website Design', 'Business Marketing Plan'], 'rocket']
+  ].map(([name, intro, svcs, icon]) => ({ name, slug: slug(name), intro, svcs, icon }));
+  // "Who we help" on the home page (label → industry page)
+  const helpList = [
+    ['Restaurants & cafés', 'hotels-restaurants-and-cafes'], ['Retail stores & brands', 'retail-stores-and-brands'], ['Hospitals & clinics', 'hospitals-and-clinics'],
+    ['Schools & colleges', 'schools-and-colleges'], ['Startups', 'new-businesses-and-startups'], ['Corporate & industrial', 'factories-and-industrial-businesses']
+  ];
 
   const startupStages = [
     ['Idea & Validation', 'Research, positioning, test landing pages.'],
@@ -59,29 +103,39 @@ window.SS_DATA = (function () {
   ];
 
   const projects = [
-    { title: 'Healthcare brand presence', type: 'labs', industry: 'Healthcare', desc: 'Trust and visibility', tags: ['Social Media', 'Content Production', 'Growth Strategy'] },
-    { title: 'Retail store launch', type: 'films', industry: 'Retail & Consumer', desc: 'Launch reel and store coverage', tags: ['Instant — iPhone', 'Store Launch'] },
-    { title: 'Consumer product campaign', type: 'both', industry: 'Retail & Consumer', desc: 'Campaign and production', tags: ['Brand Identity', 'Content Production', 'Performance Marketing'] },
-    { title: 'Sports league coverage', type: 'films', industry: 'Sports', desc: 'League reels and match days', tags: ['Instant — iPhone', 'Sports Leagues'] },
-    { title: 'B2B brand storytelling', type: 'both', industry: 'Manufacturing & B2B', desc: 'Brand film and digital', tags: ['Content Production', 'Growth Strategy', 'Professional'] },
-    { title: 'MVP product launch', type: 'labs', industry: 'Startups & Emerging Businesses', desc: 'Positioning, landing page, launch', tags: ['Websites', 'Brand Identity', 'Performance Marketing'] }
+    { title: 'Healthcare brand presence', type: 'labs', industry: 'Hospitals & Clinics', desc: 'Trust and visibility', tags: ['Social Media Management', 'Photos, Videos & Reels', 'Business Marketing Plan'] },
+    { title: 'Retail store launch', type: 'films', industry: 'Retail Stores & Brands', desc: 'Launch reel and store coverage', tags: ['Instant Reels', 'Store Launches'] },
+    { title: 'Consumer product campaign', type: 'both', industry: 'Retail Stores & Brands', desc: 'Campaign and production', tags: ['Logo & Branding', 'Photos, Videos & Reels', 'Online Advertising'] },
+    { title: 'Sports league coverage', type: 'films', industry: 'Sports', desc: 'League reels and match days', tags: ['Instant Reels', 'Sports Coverage'] },
+    { title: 'B2B brand storytelling', type: 'both', industry: 'Factories & Industrial Businesses', desc: 'Brand film and digital', tags: ['Photos, Videos & Reels', 'Business Marketing Plan', 'Professional'] },
+    { title: 'MVP product launch', type: 'labs', industry: 'New Businesses & Startups', desc: 'Positioning, landing page, launch', tags: ['Website Design', 'Logo & Branding', 'Online Advertising'] }
   ].map((p) => ({ ...p, slug: slug(p.title) }));
+
+  /* ---------- Trust ----------
+   * Only real, approved material goes here; the sections stay hidden while empty.
+   * testimonials: { quote: '…', name: 'Priya R.', role: 'Owner, Café Name' }
+   * clients:      { name: 'Client name', logo: 'assets/clients/name.svg' }  (with permission)
+   */
+  const testimonials = [];
+  const clients = [];
 
   /* ---------- Films ---------- */
   // reelCategory links each occasion to the reels shown on its page.
   const occasions = [
-    { name: 'Store Launch', title: 'OPEN\nBIG.', work: 'Store opening reels & event highlights', reelCategory: 'store', form: 'Store / Product Launch' },
-    { name: 'Brand & Product', title: 'SHOW\nTHE DETAIL.', work: 'Brand film and product photography', reelCategory: 'brand', form: 'Brand & Product Shoot' },
-    { name: 'Weddings & Functions', title: 'ALL THE\nFEELS.', work: 'Celebration highlights and candid moments', reelCategory: 'weddings', form: 'Wedding / Function' },
-    { name: 'Sports Leagues', title: 'GAME\nON.', work: 'Pickleball, cricket and multi-day sports coverage', reelCategory: 'sports', form: 'Sports League — Other' },
-    { name: 'Real Estate', title: 'EVERY\nANGLE.', work: 'Walkthrough video and property stills', reelCategory: 'realestate', form: 'Real Estate' },
-    { name: 'Corporate Events', title: 'MAKE IT\nCOUNT.', work: 'Corporate event production and reels', reelCategory: 'corporate', form: 'Corporate / Concert' },
-    { name: 'Movie Promotions', title: 'NOW\nSHOWING.', work: 'Promotional reels for film releases and events', reelCategory: 'movies', form: 'Other / Not Sure' },
-    { name: 'Birthday & Parties', title: 'KEEP THE\nMOMENT.', work: 'Birthday and party highlights', reelCategory: 'celebrations', form: 'Birthday / House Party' }
+    { name: 'Instant Reels', title: 'QUICK\nREELS.', work: 'Phone-shot reels, ready fast', reelCategory: 'featured', form: 'Instant Reel', icon: 'social' },
+    { name: 'Weddings & Functions', title: 'ALL THE\nFEELS.', work: 'Weddings, engagements, haldi, sangeeth', reelCategory: 'weddings', form: 'Wedding / Engagement / Function', icon: 'rings' },
+    { name: 'Birthdays & Parties', title: 'KEEP THE\nMOMENT.', work: 'Birthdays, house parties, family events', reelCategory: 'celebrations', form: 'Birthday / Party', icon: 'cake' },
+    { name: 'Store Launches', title: 'OPEN\nBIG.', work: 'Opening day reels and photos', reelCategory: 'store', form: 'Store Launch', icon: 'store' },
+    { name: 'Commercial & Brand Shoots', title: 'SHOW\nTHE BRAND.', work: 'Brand films, ads and model shoots', reelCategory: 'brand', form: 'Commercial / Brand Shoot', icon: 'camera' },
+    { name: 'Product Photography', title: 'SHOW\nTHE DETAIL.', work: 'Product photos and videos', reelCategory: 'photography', form: 'Product Photography', icon: 'product' },
+    { name: 'Corporate Events', title: 'MAKE IT\nCOUNT.', work: 'Conferences, launches, award nights', reelCategory: 'corporate', form: 'Corporate Event', icon: 'mic' },
+    { name: 'Sports Coverage', title: 'GAME\nON.', work: 'Cricket, pickleball and league days', reelCategory: 'sports', form: 'Sports Event', icon: 'sports' },
+    { name: 'Real Estate', title: 'EVERY\nANGLE.', work: 'Property walkthroughs and photos', reelCategory: 'realestate', form: 'Real Estate', icon: 'house' },
+    { name: 'Movie Promotions', title: 'NOW\nSHOWING.', work: 'Promo reels for film releases', reelCategory: 'movies', form: 'Movie Promotion', icon: 'clapper' }
   ].map((o) => ({ ...o, slug: slug(o.name) }));
 
   const shootIntro = {
-    'sports-leagues': 'Pickleball, cricket and league coverage: reels, photos, highlights.',
+    'sports-coverage': 'Cricket, pickleball and league coverage: reels, photos, highlights.',
     _default: 'Coverage made for your occasion.'
   };
 
@@ -185,14 +239,16 @@ window.SS_DATA = (function () {
   ];
 
   const faqs = [
-    ['Does sending a request book my shoot?', 'No. We confirm date, crew and price first.'],
-    ['Are Instant prices final?', 'No. They are starting prices. Final quote depends on the brief.'],
-    ['Can I pick several marketing services?', 'Yes. Select all that apply in one brief.'],
-    ['Can I freelance while employed?', 'Yes, if your employer allows it.']
+    ['Does sending an enquiry book my date?', 'No. We first check availability and send you the price. Your date is booked only after you confirm.'],
+    ['Are the prices final?', 'Prices shown are starting prices plus GST. Your final price depends on hours, location and what you need.'],
+    ['I have not fixed my date or venue yet. Can I still ask?', 'Yes. Send what you know and we will help you plan.'],
+    ['Do you charge for travel?', 'Travel outside the city may be extra. We tell you before you book.'],
+    ['Can I get help with more than one marketing service?', 'Yes. Pick everything you need in one request, or ask us to suggest the right mix.'],
+    ['How fast do you reply?', 'Usually the same day. Requests after 4 PM get a call the next day.']
   ];
 
   // Films priority defaults; the Sheet's Settings tab overrides these.
   const settings = { superUrgentMaxDays: 2, priorityMaxDays: 5 };
 
-  return { slug, services, labWork, process, challenges, industries, startupStages, projects, occasions, shootIntro, packages, reelCategories, reels, weddingChapters, jobs, faqs, settings };
+  return { slug, services, needs, whyUs, helpList, labWork, process, challenges, industries, startupStages, projects, occasions, shootIntro, packages, reelCategories, reels, weddingChapters, jobs, faqs, settings, testimonials, clients };
 })();

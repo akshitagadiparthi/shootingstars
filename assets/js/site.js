@@ -31,11 +31,22 @@
 
   /* ---------- header & footer ---------- */
   const page = document.body.dataset.page || '';
+  const MARKETING = D.services.map((s) => [`service.html?s=${s.slug}`, s.name]).concat([['industries.html', 'Industries We Serve']]);
+  const FILMS = D.occasions.filter((o) => o.slug !== 'movie-promotions').map((o) => [`shoot.html?t=${o.slug}`, o.name]).concat([['films.html#packages', 'Packages & Pricing']]);
   const nav = [
-    ['index.html', 'Home', 'home'], ['labs.html', 'Marketing Labs', 'labs'], ['films.html', 'Films', 'films'],
-    ['work.html', 'Our Work', 'work'], ['industries.html', 'Industries', 'industries'], ['careers.html', 'Careers', 'careers']
+    ['index.html', 'Home', ['home']],
+    ['labs.html', 'Marketing', ['labs', 'service', 'industries', 'industry'], MARKETING],
+    ['films.html', 'Photography & Films', ['films', 'shoot'], FILMS],
+    ['work.html', 'Our Work', ['work', 'project']],
+    ['about.html', 'About Us', ['about']],
+    ['contact.html', 'Contact', ['contact']]
   ];
-  const minor = [['about.html', 'About'], ['contact.html', 'Contact'], ['faq.html', 'FAQ'], ['network.html', 'Freelance network'], ['privacy.html', 'Privacy']];
+  SS.call = () => (C.PHONE ? 'tel:' + String(C.PHONE).replace(/[^\d+]/g, '') : '');
+  /** Contact buttons from config.js (only the ones that are filled in). */
+  SS.contactButtons = (waText, cls = 'btn-ghost') => [
+    C.WHATSAPP ? `<a class="btn btn-primary" href="${SS.whatsapp(waText)}" target="_blank" rel="noopener">Chat on WhatsApp</a>` : '',
+    C.PHONE ? `<a class="btn ${cls}" href="${SS.call()}">Call ${SS.esc(C.PHONE)}</a>` : ''
+  ].join('');
 
   let intro = false;
   try { intro = !reduce && !sessionStorage.getItem('ss_intro'); sessionStorage.setItem('ss_intro', '1'); } catch (e) { /* ignore */ }
@@ -50,10 +61,12 @@
         <span class="brand-media">MEDIA</span>
       </a>
       <nav class="nav" aria-label="Main">
-        ${nav.map(([h, t, k]) => `<a href="${h}"${k === page ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+        ${nav.map(([h, t, ks, sub]) => sub
+          ? `<div class="has-menu"><a href="${h}"${ks.includes(page) ? ' aria-current="page"' : ''} aria-haspopup="true">${t} <span class="caret" aria-hidden="true">▾</span></a><div class="dropdown" role="menu">${sub.map(([sh, st]) => `<a role="menuitem" href="${sh}">${SS.esc(st)}</a>`).join('')}</div></div>`
+          : `<a href="${h}"${ks.includes(page) ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
       </nav>
       <div class="row">
-        <a class="btn btn-primary btn-sm header-cta" href="start.html">Start a project ↗</a>
+        <a class="btn btn-primary btn-sm header-cta" href="start.html">Get a Quote ↗</a>
         <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="ss-menu"><span></span></button>
       </div>
     </div>`;
@@ -71,9 +84,11 @@
       <img src="assets/brand/logo-horizontal-black.svg" alt="Shooting Stars" style="height:26px;width:auto">
       <button class="menu-btn" type="button" aria-label="Close menu" style="display:inline-flex">✕</button>
     </div>
-    ${nav.map(([h, t]) => `<a class="big" href="${h}">${t}</a>`).join('')}
-    <a class="btn btn-primary mt-m" href="start.html">Start a project ↗</a>
-    <div class="minor">${minor.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>`;
+    <div class="row menu-cta"><a class="btn btn-primary" href="enquiry.html">Book a shoot</a><a class="btn btn-ghost" href="proposal.html">Grow my business</a></div>
+    ${nav.map(([h, t, , sub]) => sub
+      ? `<details class="menu-group"><summary class="big">${t}</summary><a class="sub" href="${h}">All ${t.toLowerCase()} →</a>${sub.map(([sh, st]) => `<a class="sub" href="${sh}">${SS.esc(st)}</a>`).join('')}</details>`
+      : `<a class="big" href="${h}">${t}</a>`).join('')}
+    <div class="row mt-m">${SS.contactButtons()}</div>`;
   document.body.append(menu);
   const openBtn = header.querySelector('.menu-btn');
   const closeBtn = menu.querySelector('.menu-btn');
@@ -84,28 +99,34 @@
   };
   openBtn.addEventListener('click', () => toggleMenu(true));
   closeBtn.addEventListener('click', () => toggleMenu(false));
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) toggleMenu(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) toggleMenu(false); });
 
   const year = new Date().getFullYear();
   const footer = document.createElement('footer');
   footer.className = 'site-footer';
+  const contactLinks = [
+    C.PHONE ? `<a href="${SS.call()}">${SS.esc(C.PHONE)}</a>` : '',
+    C.WHATSAPP ? `<a href="${SS.whatsapp()}" target="_blank" rel="noopener">WhatsApp</a>` : '',
+    C.EMAIL ? `<a href="mailto:${SS.esc(C.EMAIL)}">${SS.esc(C.EMAIL)}</a>` : '',
+    C.ADDRESS ? `<span class="muted small">${SS.esc(C.ADDRESS)}</span>` : '',
+    C.LOCATION ? `<span class="muted small">${SS.esc(C.LOCATION)}${(C.AREAS || []).length ? ' · also ' + C.AREAS.filter((a) => !String(C.LOCATION).includes(a)).map(SS.esc).join(', ') : ''}</span>` : '',
+    `<a href="${C.INSTAGRAM_FILMS}" target="_blank" rel="noopener">Instagram · Films</a>`,
+    `<a href="${C.INSTAGRAM_LABS}" target="_blank" rel="noopener">Instagram · Marketing</a>`
+  ].join('');
   footer.innerHTML = `
     <div class="wrap">
       <div class="endnote"><p class="h2">You made it to the end. <span class="chrome">Make a wish.</span></p><button class="btn btn-ghost" type="button" data-endwish>${SS.star} Make a wish</button></div>
       <div class="cols">
         <div class="stack">
           <img src="assets/brand/logo-stacked-media-black.svg" alt="Shooting Stars Media" style="width:190px">
-          <p class="muted small">Strategy + production, under one roof.</p>
-          <div class="row">
-            <a class="btn btn-ghost btn-sm" href="${C.INSTAGRAM_FILMS}" target="_blank" rel="noopener">Instagram · Films</a>
-            <a class="btn btn-ghost btn-sm" href="${C.INSTAGRAM_LABS}" target="_blank" rel="noopener">Instagram · Branding</a>
-          </div>
+          <p class="muted small">We grow brands. We capture stories.</p>
         </div>
-        <div><h4>Divisions</h4><a href="labs.html">Marketing Labs</a><a href="films.html">Shooting Stars Films</a><a href="work.html">Our Work</a><a href="industries.html">Industries</a></div>
-        <div><h4>Company</h4><a href="about.html">About</a><a href="careers.html">Careers &amp; Freelance</a><a href="contact.html">Contact</a><a href="faq.html">FAQ</a></div>
-        <div><h4>Start</h4><a href="proposal.html">Request Proposal</a><a href="enquiry.html">Request a Shoot</a>${C.WHATSAPP ? `<a href="${SS.whatsapp()}" target="_blank" rel="noopener">WhatsApp us</a>` : ''}${C.EMAIL ? `<a href="mailto:${C.EMAIL}">${SS.esc(C.EMAIL)}</a>` : ''}</div>
+        <div><h4>Services</h4><a href="labs.html">Marketing Labs</a><a href="films.html">Shooting Stars Films</a><a href="industries.html">Industries</a><a href="work.html">Our Work</a><a href="films.html#packages">Packages</a></div>
+        <div><h4>Company</h4><a href="about.html">About Us</a><a href="careers.html">Careers</a><a href="network.html">Freelance Opportunities</a><a href="contact.html">Contact Us</a><a href="faq.html">FAQ</a><a href="play.html">Mini game</a></div>
+        <div><h4>Contact</h4>${contactLinks}</div>
       </div>
-      <div class="legal"><span>© ${year} ${SS.esc(C.COMPANY || 'Shooting Stars Media')}</span><span><a href="privacy.html">Privacy</a></span></div>
+      <div class="legal"><span>© ${year} ${SS.esc(C.COMPANY || 'Shooting Stars Media')}</span><span><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Booking Policy</a></span></div>
     </div>`;
   document.body.append(footer);
   footer.querySelector('[data-endwish]').addEventListener('click', (e) => {
@@ -116,7 +137,9 @@
   if (!['enquiry', 'proposal', 'apply', 'network'].includes(page)) {
     const dock = document.createElement('div');
     dock.className = 'dock';
-    dock.innerHTML = `<a class="btn btn-primary" href="start.html">Start a project ↗</a>${C.WHATSAPP ? `<a class="btn btn-ghost" href="${SS.whatsapp()}" target="_blank" rel="noopener">WhatsApp</a>` : `<a class="btn btn-ghost" href="work.html">Our work</a>`}`;
+    dock.innerHTML = C.WHATSAPP
+      ? `<a class="btn btn-primary" href="${SS.whatsapp()}" target="_blank" rel="noopener">WhatsApp</a>${C.PHONE ? `<a class="btn btn-ghost" href="${SS.call()}">Call</a>` : ''}<a class="btn btn-ghost" href="start.html">Get a quote</a>`
+      : `<a class="btn btn-primary" href="enquiry.html">Book a shoot</a><a class="btn btn-ghost" href="proposal.html">Grow my business</a>`;
     document.body.append(dock);
     // the dock appears once the page's own buttons have scrolled away
     const dockToggle = () => dock.classList.toggle('show', scrollY > innerHeight * 0.55);
@@ -132,29 +155,30 @@
       (out[mode][cat] = out[mode][cat] || []).push({
         tag: r.tag || '', title: r.title || '', price: r.price || 'Custom quote', suffix: r.suffix || '', desc: r.desc || '',
         features: Array.isArray(r.features) ? r.features : String(r.features || '').split(/\n|;/).map((s) => s.trim()).filter(Boolean),
-        popular: !!r.popular
+        popular: !!r.popular, for: r.for || '', delivery: r.delivery || '', extras: r.extras || ''
       });
     });
     return Object.keys(out.instant).length || Object.keys(out.professional).length ? out : null;
   }
 
   let contentPromise = null;
-  SS.content = function () {
-    if (contentPromise) return contentPromise;
-    const fallback = { reels: D.reels, jobs: D.jobs, packages: D.packages, settings: D.settings, instagram: [], live: false };
-    if (!C.API_URL) return (contentPromise = Promise.resolve(fallback));
-    const key = 'ss_content_v1';
-    try {
-      const cached = JSON.parse(sessionStorage.getItem(key) || 'null');
-      if (cached && Date.now() - cached.t < (C.CONTENT_CACHE_MINUTES || 5) * 60000) return (contentPromise = Promise.resolve(cached.v));
-    } catch (e) { /* ignore */ }
+  /* Content from the Google Sheet, fast:
+   * - a copy from the last visit (kept in this browser) is used straight away,
+   *   and quietly refreshed in the background for next time;
+   * - on a first visit we wait at most FIRST_WAIT ms for the Sheet, then fall
+   *   back to the built-in content so reels never sit waiting on Google.
+   */
+  const CACHE_KEY = 'ss_content_v2', FIRST_WAIT = 1200;
+  function readCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { return null; } }
+  function writeCache(v) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), v })); } catch (e) { /* ignore */ } }
+  function fetchSheet(fallback) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 8000);
-    contentPromise = fetch(C.API_URL + '?action=content', { signal: ctrl.signal })
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    return fetch(C.API_URL + '?action=content', { signal: ctrl.signal })
       .then((r) => r.json())
       .then((j) => {
         clearTimeout(timer);
-        if (!j || !j.ok) return fallback;
+        if (!j || !j.ok) return null;
         let reels = Array.isArray(j.reels) && j.reels.length ? j.reels : D.reels;
         // Newest Instagram posts (if Instagram is connected in the Sheet) appear first, automatically.
         if (Array.isArray(j.instagram) && j.instagram.length) {
@@ -165,18 +189,29 @@
         }
         const v = {
           reels,
-          jobs: Array.isArray(j.jobs) ? j.jobs : D.jobs,
-          packages: (Array.isArray(j.packages) && packagesFromRows(j.packages)) || D.packages,
+          jobs: Array.isArray(j.jobs) ? j.jobs : fallback.jobs,
+          packages: (Array.isArray(j.packages) && packagesFromRows(j.packages)) || fallback.packages,
           settings: Object.assign({}, D.settings, j.settings || {}),
           instagram: Array.isArray(j.instagram) ? j.instagram : [],
           live: true
         };
-        try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), v })); } catch (e) { /* ignore */ }
+        writeCache(v);
         return v;
       })
-      .catch(() => fallback);
+      .catch(() => null);
+  }
+  SS.content = function () {
+    if (contentPromise) return contentPromise;
+    const fallback = { reels: D.reels, jobs: D.jobs, packages: D.packages, settings: D.settings, instagram: [], live: false };
+    if (!C.API_URL) return (contentPromise = Promise.resolve(fallback));
+    const cached = readCache();
+    const fresh = fetchSheet(fallback);
+    if (cached && cached.v && Date.now() - cached.t < 7 * 864e5) return (contentPromise = Promise.resolve(cached.v));
+    contentPromise = Promise.race([fresh.then((v) => v || fallback), new Promise((res) => setTimeout(() => res(fallback), FIRST_WAIT))]);
     return contentPromise;
   };
+  // start loading as early as possible
+  if (C.API_URL) SS.content();
 
   /* ---------- reveal on scroll ---------- */
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
@@ -449,6 +484,48 @@
     const r = hl.getBoundingClientRect();
     if (r.bottom > 0 && r.top < H) SS.flyStar(r.right - 6, r.top + r.height * 0.3, null, { n: 44, dur: 700, dx: 320, dy: 220 });
   }, 650);
+
+  /* ---------- the 1-minute nudge ----------
+   * After a minute on the site (counted across pages), a small card offers a
+   * quote. Once per visit; closing it keeps it away for 3 days. Never on the
+   * forms, and never over a reel, the game or a field someone is typing in.
+   */
+  (function nudge() {
+    const page = document.body.dataset.page || '';
+    if (['proposal', 'enquiry', 'start', 'apply', 'network', '404'].includes(page) || location.pathname.includes('/admin')) return;
+    let t0 = Date.now();
+    try {
+      if (localStorage.getItem('ss_nudge_off') && Date.now() - +localStorage.getItem('ss_nudge_off') < 3 * 864e5) return;
+      if (sessionStorage.getItem('ss_nudged')) return;
+      t0 = +sessionStorage.getItem('ss_t0') || Date.now();
+      sessionStorage.setItem('ss_t0', t0);
+    } catch (e) { /* storage blocked: count from this page */ }
+    const busy = () => document.querySelector('.story, .lightbox:not([hidden]), #catch-game.playing, dialog[open]') ||
+      (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    function show() {
+      if (busy()) { setTimeout(show, 8000); return; }
+      try { sessionStorage.setItem('ss_nudged', '1'); } catch (e) { /* ignore */ }
+      const el = document.createElement('aside');
+      el.className = 'nudge';
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-label', 'Get a quote');
+      el.innerHTML = `<button class="x" type="button" aria-label="Close">×</button>
+        <span class="eyebrow">${SS.star} PLANNING SOMETHING?</span>
+        <strong>Get a quote <em>today.</em></strong>
+        <div class="row"><a class="btn btn-primary btn-sm" href="enquiry.html?from=prompt">Book a shoot</a><a class="btn btn-ghost btn-sm" href="proposal.html?from=prompt">Marketing plan</a></div>`;
+      document.body.append(el);
+      document.body.classList.add('nudging');
+      requestAnimationFrame(() => el.classList.add('in'));
+      const r = el.getBoundingClientRect();
+      setTimeout(() => SS.flyStar(r.left + 26, r.top + 22, null, { n: 30, dur: 520 }), 250);
+      el.querySelector('.x').addEventListener('click', () => {
+        el.classList.remove('in'); document.body.classList.remove('nudging'); setTimeout(() => el.remove(), 350);
+        try { localStorage.setItem('ss_nudge_off', String(Date.now())); } catch (e) { /* ignore */ }
+      });
+    }
+    const wait = (C.NUDGE_SECONDS || 60) * 1000 - (Date.now() - t0);
+    setTimeout(show, Math.max(1500, wait));
+  })();
 
   document.addEventListener('DOMContentLoaded', () => SS.reveal());
   if (document.readyState !== 'loading') SS.reveal();

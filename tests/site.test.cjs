@@ -38,7 +38,7 @@ async function route(ctx) {
     if (req.method() === 'GET') return r.fulfill({ status: 200, headers: cors, body: JSON.stringify(content) });
     const b = JSON.parse(req.postData());
     posts.push(b);
-    if (b.action === 'submit') return r.fulfill({ status: 200, headers: cors, body: JSON.stringify({ ok: true, ref: { films: 'FI-00001', labs: 'LB-00001', job: 'JB-00001', freelance: 'FN-00001' }[b.type], priority: b.type === 'films' ? 'Super Urgent' : '', respondBy: 'today, by 8:00 PM IST' }) });
+    if (b.action === 'submit') return r.fulfill({ status: 200, headers: cors, body: JSON.stringify({ ok: true, ref: { films: 'FI-00001', labs: 'LB-00001', callback: 'CB-00001', job: 'JB-00001', freelance: 'FN-00001' }[b.type], priority: b.type === 'films' ? 'Super Urgent' : '', respondBy: 'today, by 8:00 PM IST' }) });
     if (b.action === 'admin') {
       if (b.key !== 'secret') return r.fulfill({ status: 200, headers: cors, body: JSON.stringify({ ok: false, error: 'Wrong admin key' }) });
       if (b.op === 'overview') return r.fulfill({ status: 200, headers: cors, body: JSON.stringify({ ok: true, sheetUrl: 'https://docs.google.com/x', counts: { enquiries: 3, labs: 1, films: 2, open: 2, overdue: 1, superUrgent: 1, today: 2, careers: 1, freelance: 0 }, bySource: { instagram: 2, direct: 1 }, attention: [{ ref: 'FI-00001', division: 'Films', name: 'Asha', phone: '+91 98', priority: 'Super Urgent', respondBy: '2026-11-06 20:00', overdue: true, shoot: 'Wedding / Function', date: '2026-11-07' }], instagramConnected: false }) });
@@ -59,42 +59,53 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
 
-  console.log('Films enquiry');
+  console.log('Shoot enquiry (one step)');
   await page.goto(BASE + 'enquiry.html?shoot=weddings&package=Half%20Day&mode=Professional');
-  ok(await page.inputValue('[name=shoot_type]') === 'Wedding / Function', 'prefills shoot type from ?shoot=');
+  ok(await page.inputValue('[name=shoot_type]') === 'Wedding / Engagement / Function', 'prefills occasion from ?shoot=');
   ok(await page.inputValue('[name=package]') === 'Half Day', 'prefills package');
   ok(await page.isChecked('input[name=production][value^="Professional"]'), 'prefills production mode');
+  ok((await page.textContent('[data-picked]')).includes('Half Day package'), 'shows what was picked');
   const tomorrow = new Date(Date.now() + 86400000);
   await page.fill('[name=shoot_date]', ymd(tomorrow));
   await page.dispatchEvent('[name=shoot_date]', 'input');
-  ok((await page.textContent('.priority')).includes('Super Urgent'), 'shows Super Urgent for tomorrow');
-  await page.fill('[name=location]', 'Vijayawada');
-  await page.click('[data-next]');
-  ok(await page.isVisible('[data-step="2"]'), 'moves to step 2');
-  ok((await page.textContent('[data-summary]')).includes('Vijayawada'), 'summary shows location');
+  ok((await page.textContent('.priority')).includes('Urgent'), 'flags a shoot tomorrow as urgent');
   await page.fill('[name=name]', 'Asha Test');
   await page.fill('[name=phone]', '+91 98765 43210');
   await page.check('[name=consent]');
-  await page.click('button[type=submit]');
+  await page.click('#form-films button[type=submit]');
   await page.waitForSelector('.success', { timeout: 5000 });
   ok((await page.textContent('.success')).includes('FI-00001'), 'success shows reference');
+  ok((await page.$$('.success ol.next li')).length === 3, 'success explains what happens next');
   const fp = posts.find((p) => p.type === 'films');
   ok(fp && fp.data.shoot_date === ymd(tomorrow) && fp.data.name === 'Asha Test' && fp.data.consent === 'yes', 'posted the right data');
   ok(fp && fp.meta && typeof fp.meta.seconds === 'number' && 'landing' in fp.meta, 'posted meta (timing, source)');
   ok(fp && !('company_website' in fp.data), 'honeypot not sent');
+  await page.goto(BASE + 'enquiry.html?type=' + encodeURIComponent('Birthday / Party'));
+  await page.check('[name=date_unknown]');
+  await page.fill('[name=name]', 'Sai'); await page.fill('[name=phone]', '9000000004'); await page.check('[name=consent]');
+  const nb = posts.length;
+  await page.click('#form-films button[type=submit]');
+  await page.waitForSelector('.success', { timeout: 5000 });
+  ok(posts.length === nb + 1 && posts[posts.length - 1].data.date_unknown === 'yes', 'works with no date or venue yet');
 
-  console.log('Labs proposal');
-  await page.goto(BASE + 'proposal.html?service=Websites&service=Social%20Media&industry=Technology%20%2F%20SaaS');
-  ok(await page.isChecked('input[name=services][value="Websites"]') && await page.isChecked('input[name=services][value="Social Media"]'), 'prefills services');
-  ok(await page.inputValue('[name=industry]') === 'Technology / SaaS', 'prefills industry');
-  await page.click('button[type=submit]');
+  console.log('Marketing enquiry (short)');
+  await page.goto(BASE + 'proposal.html?service=Website%20Design&industry=Schools%20%26%20Colleges');
+  ok((await page.textContent('[data-picked]')).includes('Website Design'), 'shows the picked service');
+  await page.click('#form-labs button[type=submit]');
   ok(!(await page.$('.success')), 'blocks empty required fields');
-  await page.fill('[name=name]', 'Ravi'); await page.fill('[name=business]', 'Acme'); await page.fill('[name=email]', 'ravi@example.com');
-  await page.fill('[name=phone]', '9876543210'); await page.fill('[name=challenge]', 'More enquiries'); await page.check('[name=consent]');
-  await page.click('button[type=submit]');
+  await page.fill('#form-labs [name=name]', 'Ravi'); await page.fill('#form-labs [name=phone]', '9876543210');
+  await page.check('#form-labs input[name=services][value="I need a website"]'); await page.check('#form-labs [name=consent]');
+  await page.click('#form-labs button[type=submit]');
   await page.waitForSelector('.success', { timeout: 5000 });
   const lp = posts.find((p) => p.type === 'labs');
-  ok(lp && Array.isArray(lp.data.services) && lp.data.services.length === 2, 'services sent as a list');
+  ok(lp && lp.data.services.includes('Website Design') && lp.data.services.includes('I need a website') && lp.data.industry_details === 'Schools & Colleges', 'name + phone is enough; picks are carried in');
+
+  console.log('Callback');
+  await page.goto(BASE + 'contact.html');
+  await page.fill('#form-callback [name=name]', 'Kiran'); await page.fill('#form-callback [name=phone]', '9000000003'); await page.check('#form-callback [name=consent]');
+  await page.click('#form-callback button[type=submit]');
+  await page.waitForSelector('.success', { timeout: 5000 });
+  ok(posts.some((p) => p.type === 'callback' && p.data.need), 'callback request posts');
 
   console.log('Freelance network');
   await page.goto(BASE + 'network.html');
@@ -151,24 +162,23 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
   await page.click('#wish-stage', { position: { x: 10, y: 10 } });
   await page.waitForFunction((t) => { const c = document.querySelectorAll('#wish-stage .wish-card.open'); return c.length && c[c.length - 1].querySelector('h3').textContent !== t; }, first, { timeout: 4000 });
   ok((await page.textContent('#wish-count')).includes('2 stars'), 'shoot a star: each star reveals a new story, shoot or service');
-  await page.evaluate(() => document.querySelector('.counts').scrollIntoView({ block: 'center' }));
-  await page.waitForTimeout(1500);
-  ok(await page.evaluate(() => [...document.querySelectorAll('[data-count]')].map((b) => b.textContent).join(',')) === '2,9,8,1', 'counters count up to the real numbers');
-  ok(await page.evaluate(() => document.querySelectorAll('#home-band span').length >= 10 && document.querySelectorAll('[data-drag]').length === 2 && document.querySelectorAll('.flow li').length === 4), 'band, stickers and seamless flow render');
+  ok(await page.evaluate(() => document.querySelectorAll('#home-band span').length >= 10 && document.querySelectorAll('.flow li').length === 4 && document.querySelectorAll('#home-help .card').length === 6 && document.querySelectorAll('#home-why li').length === 5), 'home: band, how-we-work, who-we-help and why-us render');
+  ok(await page.isHidden('#trust'), 'trust section stays hidden until there are real testimonials');
+  ok(await page.$('#home-rail') && (await page.textContent('h1')).includes('We grow brands'), 'new headline');
   await page.evaluate(() => document.querySelector('#home-rail .rail').scrollIntoView());
   await page.waitForSelector('#home-rail iframe[data-ig]', { timeout: 5000 }).catch(() => null);
   const src = await page.getAttribute('#home-rail iframe[data-ig]', 'src');
   ok(src && /instagram\.com\/reel\/[^/]+\/embed\/$/.test(src), 'Instagram reels use the direct player frame (plays inline)');
-  await page.click('#home-watch');
+  await page.click('#home-rail [data-full]');
   await page.waitForSelector('.story');
   ok((await page.$$('.story .bars i')).length >= 3, 'viewer opens with every playable reel');
-  ok(await page.$('.story iframe[data-ig]'), 'viewer starts with the newest Instagram reel');
   await page.keyboard.press('ArrowRight');
-  ok(await page.$('.story video'), 'arrow key moves on; video files play full screen');
+  ok(await page.$('.story iframe[data-ig], .story video'), 'arrow key moves on to the next reel');
   await page.keyboard.press('Escape');
   ok(!(await page.$('.story')), 'Escape closes the viewer');
 
-  await page.evaluate(() => document.getElementById('catch-game').scrollIntoView());
+  await page.goto(BASE + 'play.html');
+  await page.waitForSelector('#catch-game [data-play]');
   await page.click('[data-play]');
   ok(await page.evaluate(() => SS._game.state().playing), 'game starts');
   const box = await page.$('#catch-game canvas');
@@ -192,7 +202,7 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
   await page.click('.cstar >> nth=1');
   ok(await page.isVisible('.story'), 'tapping a star plays that ceremony');
   await page.keyboard.press('Escape');
-  await page.goto(BASE + 'shoot.html?t=store-launch');
+  await page.goto(BASE + 'shoot.html?t=store-launches');
   await page.waitForTimeout(500);
   ok(await page.isHidden('#sh-constellation-section'), 'constellation only on the wedding page');
 
@@ -237,6 +247,22 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
   await p2.waitForSelector('.status.err');
   ok((await p2.textContent('.status.err')).includes('aren’t live'), 'explains when the Sheet is not connected yet');
 
+  console.log('Nudge');
+  const ctx3 = await b.newContext();
+  await ctx3.route(/instagram\.com|script\.google/, (r) => r.abort());
+  await ctx3.route('**/assets/js/config.js', async (r) => {
+    const res = await r.fetch();
+    r.fulfill({ response: res, body: (await res.text()).replace(/NUDGE_SECONDS: \d+/, 'NUDGE_SECONDS: 2') });
+  });
+  const p3 = await ctx3.newPage();
+  await p3.goto(BASE + 'films.html');
+  ok(await p3.waitForSelector('.nudge.in', { timeout: 6000 }).then(() => true).catch(() => false), 'quote prompt appears after the set time');
+  ok((await p3.getAttribute('.nudge a.btn-primary', 'href')).includes('enquiry.html?from=prompt'), 'prompt links to the shoot form, tagged');
+  await p3.click('.nudge .x'); await p3.waitForTimeout(500);
+  await p3.goto(BASE + 'labs.html'); await p3.waitForTimeout(3500);
+  ok(!(await p3.$('.nudge')), 'closed prompt stays away');
+  await p3.goto(BASE + 'service.html?s=website-design'); await p3.waitForTimeout(500);
+  ok(await p3.getAttribute('link[rel=canonical]', 'href') === 'https://www.shootingstars.co.in/service.html?s=website-design', 'item pages set their own canonical address');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();
   console.log(`\n${pass} passed, ${fail} failed`);

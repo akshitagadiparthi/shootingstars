@@ -35,6 +35,16 @@
   SS.playable = (r) => !!(r && r.visible !== false && !no(r.visible) && (r.video || (r.id && !no(r.embed))));
   const visible = (reels) => reels.filter(SS.playable).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
   SS.visibleReels = visible;
+  /** Mix categories so no single type (e.g. weddings) dominates: business work first. */
+  const MIX = ['brand', 'store', 'sports', 'weddings', 'movies', 'automotive', 'corporate', 'photography', 'celebrations', 'realestate', 'featured', 'latest'];
+  SS.mixReels = function (reels) {
+    const by = {};
+    visible(reels).forEach((r) => (by[r.category] = by[r.category] || []).push(r));
+    const cats = Object.keys(by).sort((a, b) => (MIX.indexOf(a) + 99) % 99 - (MIX.indexOf(b) + 99) % 99);
+    const out = [];
+    for (let i = 0; out.length < Object.values(by).flat().length; i++) cats.forEach((c) => { if (by[c][i]) out.push(by[c][i]); });
+    return out;
+  };
 
   /* ---------- Instagram's player, cropped to just the video ----------
    * Instagram's frame = 54px header, then a 4:5 media box with the 9:16 reel
@@ -114,7 +124,7 @@
       if (!SS.reduce) v.play().catch(() => {});
     }
     // file missing or unplayable: fall back to Instagram's player
-    v.querySelector('source').addEventListener('error', () => { if (opts.fallback) { frame.innerHTML = ''; delete frame.dataset.embedded; frame.classList.remove('video', 'playing'); SS.embed(frame, opts.fallback, {}); } });
+    v.querySelector('source').addEventListener('error', () => { if (opts.fallback) { frame.innerHTML = ''; delete frame.dataset.embedded; frame.classList.remove('video', 'playing'); SS.embed(frame, opts.fallback, { priority: true }); } });
     sync();
   }
 
@@ -128,13 +138,30 @@
     const label = r.chapter || r.title || D.reelCategories[r.category] || 'Reel';
     frame.innerHTML = `<div class="reel-poster" aria-hidden="true"><span class="eyebrow">${SS.star} SHOOTING STARS FILMS</span><span class="t">${esc(label)}</span><span class="loading">Loading the reel…</span></div>`;
     const p = frame.querySelector('.reel-poster');
-    const f = igCrop(frame, r);
-    f.addEventListener('load', () => { setTimeout(() => { p.style.opacity = '0'; setTimeout(() => p.remove(), 400); }, 600); }, { once: true });
+    igQueue({ frame, r, p }, !!(opts.autoplay || opts.priority));
   };
+
+  /* Instagram players are heavy (each pulls in Instagram's own page and
+   * scripts), so build them two at a time instead of all at once: the first
+   * ones on screen are ready sooner. The home hero jumps the queue. */
+  const igWaiting = []; let igBusy = 0;
+  function igQueue(job, first) { if (first) igWaiting.unshift(job); else igWaiting.push(job); igNext(); }
+  function igNext() {
+    while (igBusy < 2 && igWaiting.length) {
+      const { frame, r, p } = igWaiting.shift();
+      if (!frame.isConnected) continue;
+      igBusy++;
+      let done = false;
+      const finish = () => { if (done) return; done = true; igBusy--; igNext(); };
+      const f = igCrop(frame, r);
+      f.addEventListener('load', () => { finish(); setTimeout(() => { p.style.opacity = '0'; setTimeout(() => p.remove(), 400); }, 500); }, { once: true });
+      setTimeout(finish, 6000);
+    }
+  }
 
   // Only build players when the card comes near the screen.
   const lazy = 'IntersectionObserver' in window
-    ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { lazy.unobserve(e.target); SS.embed(e.target, e.target._reel, e.target._opts); } }), { rootMargin: '500px 0px' })
+    ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { lazy.unobserve(e.target); SS.embed(e.target, e.target._reel, e.target._opts); } }), { rootMargin: '250px 0px' })
     : null;
   function lazyEmbed(frame, r, opts) { frame._reel = r; frame._opts = opts; if (lazy) lazy.observe(frame); else SS.embed(frame, r, opts); }
 
@@ -151,7 +178,7 @@
 
   /* ---------- the reels wall, with filters ---------- */
   SS.renderReelWall = function (root, reels, opts = {}) {
-    const all = visible(reels).filter((r) => !opts.category || r.category === opts.category);
+    const all = (opts.mixed ? SS.mixReels(reels) : visible(reels)).filter((r) => !opts.category || r.category === opts.category);
     const pageSize = opts.pageSize || 6;
     const cats = Array.from(new Set(all.map((r) => r.category)));
     let current = 'all', shown = pageSize;
@@ -178,8 +205,8 @@
   };
 
   /* ---------- a horizontal rail of featured reels ---------- */
-  SS.renderReelRail = function (root, reels, limit = 8) {
-    let list = visible(reels).filter((r) => yes(r.featured));
+  SS.renderReelRail = function (root, reels, limit = 8, mixed = false) {
+    let list = mixed ? SS.mixReels(reels) : visible(reels).filter((r) => yes(r.featured));
     if (!list.length) list = visible(reels);
     list = list.slice(0, limit);
     root.innerHTML = '<div class="rail" tabindex="0" aria-label="Featured reels, scroll sideways"></div>';
@@ -193,7 +220,8 @@
   SS.renderHeroReel = function (frame, reels) {
     const C = window.SS_CONFIG || {};
     const list = visible(reels);
-    const ig = list.find((x) => yes(x.featured) && !x.video) || list.find((x) => !x.video);
+    // business work first, so the company doesn't read as weddings-only
+    const ig = SS.mixReels(list).find((x) => !x.video) || list.find((x) => !x.video);
     const own = list.find((x) => x.video && yes(x.featured));
     const r = own || (C.HERO_VIDEO ? { id: 'video-hero', title: 'Shooting Stars Films', category: 'featured', video: C.HERO_VIDEO, poster: C.HERO_POSTER || '' } : ig);
     if (r) SS.embed(frame, r, { autoplay: true, fallback: r === ig ? null : ig });

@@ -236,13 +236,14 @@
     score = 0; caughtCount = 0; combo = 0; lastCatch = 0;
     $('[data-score]').textContent = '0';
     $('[data-start]').hidden = true; $('[data-end]').hidden = true;
-    playing = true;
+    playing = true; root.classList.add('playing');
     t0 = performance.now(); nextSpawn = t0 + 200;
     box.focus({ preventScroll: true });
     raf = requestAnimationFrame(frame);
   }
 
   function end() {
+    root.classList.remove('playing');
     playing = false;
     cancelAnimationFrame(raf);
     $('[data-combo]').classList.remove('on');
