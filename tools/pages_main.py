@@ -33,90 +33,75 @@ def steps(items, cls=''):
     return '<ol class="flow ' + cls + '">' + ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in items) + '</ol>'
 
 # ---------------- HOME ----------------
-PAGES['index.html'] = dict(
-    title='Shooting Stars Media · Marketing, Photography & Films', page='home', scripts=('reels.js',),
-    desc='Marketing agency and production house. Logo and branding, social media, websites and online ads, plus wedding films, Instagram reels, product and brand shoots.',
-    jsonld='''<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Shooting Stars Media","url":"https://www.shootingstars.co.in/","logo":"https://www.shootingstars.co.in/assets/brand/icon-512.png","image":"https://www.shootingstars.co.in/assets/brand/og-image.jpg","description":"Marketing, branding, photography and films for businesses, brands and special occasions.","alternateName":["Shooting Stars Films","Shooting Stars Marketing Labs"],"sameAs":["https://www.instagram.com/shootingstars_films/","https://www.instagram.com/shootingstars_marketinglabs/"]}</script>''',
-    body=f'''<section class="hero nebula"><div class="wrap hero-grid">
-  <div class="hero-copy stack">
-    <span class="eyebrow">{STAR} MARKETING · PHOTOGRAPHY · FILMS</span>
-    <h1 class="display">We grow brands. <span class="chrome">We capture stories.</span></h1>
-    <p class="lead">Marketing, branding, photography and films for businesses, brands and special occasions.</p>
-    <p class="where" data-where></p>
-  </div>
-  <div class="hero-reel reveal">
-    <div class="phone"><div class="screen reel-frame" id="home-hero-reel"></div></div>
-    <span class="sticker s1" data-drag>iPhone <i>to</i> cinema</span>
-    <span class="sticker s3" data-drag>Brief → final cut</span>
-  </div>
-  <div class="hero-actions stack">
-    <div class="row"><a class="btn btn-primary" href="labs.html">Grow my business ↗</a><a class="btn btn-primary btn-alt" href="films.html">Book a shoot ↗</a></div>
-    <a class="link" href="work.html">See our work ↗</a>
-  </div>
-</div></section>
+STRATEGY_NEEDS = ['Strategy call: more customers', 'Strategy call: ads (performance)', 'Strategy call: video and content', 'Strategy call: brand', 'Strategy call: website', 'Strategy call: SEO and local search']
 
-<div class="band-wrap" aria-hidden="true"><div class="band"><div class="band-track" id="home-band"></div></div></div>
-
-<section class="section-tight"><div class="wrap">
-  <div class="section-head"><div class="stack"><h2 class="h2">What can we <span class="chrome">help you with?</span></h2></div></div>
-  <div class="grid g2 divisions">
-    <a class="card card-link division reveal accent-labs" href="labs.html">
-      <span class="eyebrow">MARKETING LABS · FOR YOUR BUSINESS</span>
-      <h3 class="h2">I want to grow <span class="chrome">my business.</span></h3>
-      <p>From your brand to social media and ads, we help your business reach more people.</p>
-      <ul class="ticks"><li>Logo &amp; branding</li><li>Social media</li><li>Websites</li><li>Online ads</li><li>Business growth</li></ul>
-      <span class="btn btn-primary">Explore marketing services ↗</span>
-    </a>
-    <a class="card card-link division reveal accent-films" href="films.html">
-      <span class="eyebrow">SHOOTING STARS FILMS · FOR YOUR MOMENTS</span>
-      <h3 class="h2">I want to book a <span class="chrome">photo or video shoot.</span></h3>
-      <p>From quick Instagram reels to weddings and brand films, we capture the moments that matter.</p>
-      <ul class="ticks"><li>Instant reels</li><li>Weddings</li><li>Product shoots</li><li>Events</li><li>Professional films</li></ul>
-      <span class="btn btn-primary">Explore shoots &amp; packages ↗</span>
-    </a>
-  </div>
-</div></section>
-
-<section class="section accent-films" id="reels"><div class="wrap">
-  <div class="giant sm" aria-hidden="true"><span>STOP.</span><i class="streak"></i></div>
-  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} MADE TO STOP THE SCROLL</span><h2 class="h2">See what <span class="chrome">we create.</span></h2></div><div class="row"><a class="btn btn-ghost" href="work.html">View all work ↗</a></div></div>
-  <div id="home-rail"></div>
-</div></section>
-
-<section class="section-tight"><div class="wrap">
-  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} WHO WE HELP</span><h2 class="h2">Creative solutions for <span class="chrome">every business.</span></h2></div><a class="btn btn-ghost" href="industries.html">All industries ↗</a></div>
-  <div class="grid g3 help-grid" id="home-help"></div>
-</div></section>
-
-<section class="section-tight"><div class="wrap why">
-  <div class="stack"><span class="eyebrow">{STAR} WHY SHOOTING STARS</span><h2 class="h2">One team. <span class="chrome">From idea to execution.</span></h2></div>
-  <ul class="why-list" id="home-why"></ul>
-</div></section>
-
-<section class="section-tight"><div class="wrap">
-  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} HOW WE WORK</span><h2 class="h2">From your idea <span class="chrome">to the final result.</span></h2></div></div>
-  {steps([('Discuss', 'Tell us what you need'), ('Plan', 'We suggest the right approach'), ('Create', 'Our team brings it to life'), ('Deliver', 'You receive the agreed work')])}
-</div></section>
-
-<section class="section-tight" id="trust" hidden><div class="wrap">
-  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} CLIENTS</span><h2 class="h2">What our clients <span class="chrome">say.</span></h2></div></div>
-  <div class="logos" id="trust-logos"></div>
-  <div class="grid g3" id="trust-quotes"></div>
-</div></section>
-
-''' + contact_band() + f'''
-
-<section class="section-tight accent-fun" id="wish"><div class="wrap">
-  <div class="wish-sky" id="wish-sky">
-    <div class="wish-copy stack">
-      <span class="eyebrow">{STAR} JUST FOR FUN</span>
-      <h2 class="h2">Make a wish. <span class="chrome">See what lands.</span></h2>
-      <div class="row"><button class="btn btn-primary" type="button" id="wish-shoot">{STAR} Make a wish</button><a class="btn btn-ghost" href="play.html">Play the mini game</a></div>
-      <span class="note" id="wish-count" aria-live="polite"></span>
+def strategy_band():
+    opts = ''.join(f'<option>{o}</option>' for o in STRATEGY_NEEDS)
+    return f'''<section class="section" id="contact"><div class="wrap">
+  <div class="contact-band strategy reveal">
+    <div class="stack">
+      <span class="eyebrow">{STAR} STRATEGY CALL</span>
+      <h2 class="h1">Ready to <span class="chrome">grow?</span></h2>
+      <p class="lead">Book a strategy call. We look at your business and suggest what to do next.</p>
+      <div class="row" data-contact-buttons data-wa="Hi Shooting Stars, I would like to book a strategy call."></div>
+      <p class="cities" data-cities></p>
     </div>
-    <div class="wish-stage" id="wish-stage" aria-live="polite"><p class="wish-hint">Tap anywhere in the sky</p></div>
+    <form class="card form callback" id="form-callback-band" novalidate>
+      <strong class="h3">Book a strategy call</strong>
+      <label class="field"><span>Your name *</span><input type="text" name="name" required maxlength="120" autocomplete="name"></label>
+      <label class="field"><span>Phone or WhatsApp *</span>{PHONE_FIELD}</label>
+      <label class="field"><span>What do you want to grow?</span><select name="need">{opts}</select></label>
+      {consent()}
+      <button class="btn btn-primary btn-lg" type="submit">{STAR} Book my call</button>
+    </form>
   </div>
-</div></section>''')
+</div></section>'''
+
+PAGES['index.html'] = dict(
+    title='Shooting Stars Media · Marketing, Video & Websites', page='home', scripts=('reels.js',),
+    desc='Marketing agency in Vijayawada, Hyderabad, Vizag and Bangalore. Performance ads, video production, content, branding, websites and SEO, plus photography and films.',
+    jsonld='''<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Shooting Stars Media","url":"https://www.shootingstars.co.in/","logo":"https://www.shootingstars.co.in/assets/brand/icon-512.png","image":"https://www.shootingstars.co.in/assets/brand/og-image.jpg","description":"Performance marketing, video production, content, branding, websites and SEO, plus photography and films.","areaServed":["Vijayawada","Hyderabad","Visakhapatnam","Bengaluru"],"alternateName":["Shooting Stars Films","Shooting Stars Marketing Labs"],"sameAs":["https://www.instagram.com/shootingstars_films/","https://www.instagram.com/shootingstars_marketinglabs/"]}</script>''',
+    body=f'''<section class="hero-sky" aria-label="Shooting Stars Media">
+  <picture class="hero-bg"><source media="(max-width: 760px)" srcset="assets/brand/hero-sky-tall.webp"><img src="assets/brand/hero-sky-1600.webp" srcset="assets/brand/hero-sky-1600.webp 1600w, assets/brand/hero-sky-wide.webp 2400w" sizes="100vw" alt="" fetchpriority="high" decoding="async"></picture>
+  <div class="wrap hero-sky-in">
+    <div class="hs-top">
+      <span class="eyebrow">{STAR} MARKETING · VIDEO · WEBSITES</span>
+      <h1 class="display hero-h"><span class="w" style="--i:0">We</span> <span class="w" style="--i:1">grow</span> <span class="w" style="--i:2">brands.</span></h1>
+    </div>
+    <div class="hs-bottom">
+      <p class="display hs-accent"><span class="w" style="--i:4">We capture</span> <span class="w" style="--i:5">stories.</span></p>
+      <p class="hs-lead">Ads, reels, branding, websites and SEO.<br><b>One team, from idea to customers.</b></p>
+      <div class="row hero-ctas"><a class="btn btn-light btn-lg" href="#strategy-call" data-strategy>Book a strategy call <span class="arrow-dot" aria-hidden="true">↗</span></a><a class="btn btn-link-light btn-lg" href="#work">See our work</a></div>
+      <p class="cities" data-cities></p>
+    </div>
+  </div>
+</section>
+
+<section class="logos-strip" aria-label="Some of our clients"><div class="wrap"><p class="eyebrow center">TRUSTED BY BUSINESSES WE WORK WITH</p></div>
+  <div class="marquee"><div class="marquee-track" id="home-logos"></div></div>
+</section>
+
+<section class="section" id="services"><div class="wrap">
+  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} WHAT WE DO</span><h2 class="h1">Six ways we <span class="chrome">grow you.</span></h2></div><a class="btn btn-ghost" href="labs.html">All services ↗</a></div>
+  <div class="cats" id="home-cats"></div>
+</div></section>
+
+<section class="section-tight" id="work"><div class="wrap">
+  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} OUR WORK</span><h2 class="h1">Real clients. <span class="chrome">Real work.</span></h2></div><a class="btn btn-ghost" href="work.html">View all work ↗</a></div>
+  <div class="filters" id="home-work-filters" role="group" aria-label="Filter work"></div>
+  <div id="home-work"></div>
+  <div class="photo-strip" id="home-photos"></div>
+</div></section>
+
+<section class="section-tight"><div class="wrap">
+  <a class="films-strip reveal" href="films.html">
+    <span class="eyebrow">SHOOTING STARS FILMS</span>
+    <strong class="h2">Wedding, launch or event? <span class="chrome">We shoot that too.</span></strong>
+    <span class="btn btn-primary btn-alt">Book a shoot ↗</span>
+  </a>
+</div></section>
+
+''' + strategy_band())
 
 # ---------------- PLAY (the mini game moved off the home page) ----------------
 PAGES['play.html'] = dict(

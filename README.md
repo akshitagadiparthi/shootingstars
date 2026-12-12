@@ -208,3 +208,17 @@ Instagram reels need to be public; collab posts work too. Some privacy browser e
 - **Trust:** `testimonials` and `clients` in `assets/js/data.js` (empty). The sections appear only when real, approved entries are added.
 - **New pages:** `terms.html` (draft with brackets for your lawyer), `play.html` (the mini game, moved off the home page).
 - **Backend:** paste the new `backend/apps-script/Code.gs`, Deploy › Manage deployments › New version, then Shooting Stars › Set up the Sheet once (adds the new Packages columns; no data is lost).
+
+## v14 (12 Dec 2026)
+- **Home page** cut to the main sections: hero (animated headline, hosted reel montage), client logo strip, the six categories (Performance, Video production, Content creation, Brand strategy, Website, SEO & local search), real client work, a films banner, and the strategy-call form.
+- **Book a strategy call**: header button, phone dock and home form. It opens a short pop-up on any page. Requests land in the Sheet as Division `Callback` (ref `CB-…`) with the Services column starting "Strategy call: …".
+- **Toolbar** shrinks after scrolling. Buttons are larger and higher-contrast.
+- **Client work** is hosted on the site (`assets/work/`, 540×960 MP4 + WebP posters), so it plays instantly. Logos live in `assets/clients/` and are listed in `data.js › clients`. Add more work in `data.js › clientReels` / `clientPhotos`.
+- **Instant reels** page now shows the hosted reels (Instagram blocked the old one).
+- **Cities** come from `config.js › CITIES`.
+- New service page: **SEO & Local Search**.
+
+## v15 (12 Dec 2026)
+- **Hero**: full-screen night-sky image (filmmaker filming a meteor shower over a salt flat, blue-to-violet horizon). "We grow brands." top left, "We capture stories." with the call to action bottom right. Phones get a tall version.
+- The header is see-through over the hero and turns solid once you scroll.
+- Images: `assets/brand/hero-sky-1600.webp`, `hero-sky-wide.webp` (2400 px), `hero-sky-tall.webp` (phones). They're drawn by `tools/hero_scene.py` (`python3 tools/hero_scene.py W H figureX horizon out.png seed`), so you can re-render them at any size or move the figure.
