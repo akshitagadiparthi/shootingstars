@@ -30,33 +30,29 @@
 </head>
 <body data-page="home">
 <main id="main" class="">
-<section class="hero-sky" aria-label="Shooting Stars Media">
+<section class="hero-sky centered" aria-label="Shooting Stars Media" id="hero-sky">
   <picture class="hero-bg"><source media="(max-width: 760px)" srcset="assets/brand/hero-sky-tall.webp"><img src="assets/brand/hero-sky-1600.webp" srcset="assets/brand/hero-sky-1600.webp 1600w, assets/brand/hero-sky-wide.webp 2400w" sizes="100vw" alt="" fetchpriority="high" decoding="async"></picture>
   <div class="wrap hero-sky-in">
-    <div class="hs-top">
-      <span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> MARKETING · VIDEO · WEBSITES</span>
-      <h1 class="display hero-h"><span class="w" style="--i:0">We</span> <span class="w" style="--i:1">grow</span> <span class="w" style="--i:2">brands.</span></h1>
-    </div>
-    <div class="hs-bottom">
-      <p class="display hs-accent"><span class="w" style="--i:4">We capture</span> <span class="w" style="--i:5">stories.</span></p>
-      <p class="hs-lead">Ads, reels, branding, websites and SEO.<br><b>One team, from idea to customers.</b></p>
+    <div class="hs-center">
+      <span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> MARKETING LABS · SHOOTING STARS FILMS</span>
+      <h1 class="display hero-h"><span class="w" style="--i:0">We grow</span> <span class="rot w" style="--i:1" id="hero-rot" aria-live="off"><span>brands.</span></span><br><span class="hs-accent w" style="--i:3">We capture stories.</span></h1>
+      <p class="hs-lead">Ads, reels, branding, websites and SEO, made by one team.</p>
       <div class="row hero-ctas"><a class="btn btn-light btn-lg" href="#strategy-call" data-strategy>Book a strategy call <span class="arrow-dot" aria-hidden="true">↗</span></a><a class="btn btn-link-light btn-lg" href="#work">See our work</a></div>
-      <p class="cities" data-cities></p>
     </div>
+    <div class="hs-foot"><p class="cities" data-cities></p><button class="wish-hint" type="button" id="hero-wish"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> Tap the sky. Make a wish.</button></div>
   </div>
 </section>
-<section class="logos-strip" aria-label="Some of our clients"><div class="wrap"><p class="eyebrow center">TRUSTED BY BUSINESSES WE WORK WITH</p></div>
-  <div class="marquee"><div class="marquee-track" id="home-logos"></div></div>
-</section>
 <section class="section" id="services"><div class="wrap">
-  <div class="section-head"><div class="stack"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> WHAT WE DO</span><h2 class="h1">Six ways we <span class="chrome">grow you.</span></h2></div><a class="btn btn-ghost" href="labs.html">All services ↗</a></div>
-  <div class="cats" id="home-cats"></div>
+  <div class="section-head"><div class="stack"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> WHAT WE DO</span><h2 class="h1">Pick what you <span class="chrome">need.</span></h2></div><a class="btn btn-ghost" href="labs.html#services">All 10 services ↗</a></div>
+  <div class="explorer" id="home-cats"></div>
+  <div class="who-help reveal"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> WHO WE HELP</span><div class="ex-svcs" id="home-help"></div><a class="link" href="films.html">Weddings, events and shoots →</a></div>
 </div></section>
 <section class="section-tight" id="work"><div class="wrap">
   <div class="section-head"><div class="stack"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> OUR WORK</span><h2 class="h1">Real clients. <span class="chrome">Real work.</span></h2></div><a class="btn btn-ghost" href="work.html">View all work ↗</a></div>
   <div class="filters" id="home-work-filters" role="group" aria-label="Filter work"></div>
   <div id="home-work"></div>
   <div class="photo-strip" id="home-photos"></div>
+  <div class="logo-wall reveal"><p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> BRANDS WE WORK WITH</p><div id="home-logos"></div></div>
 </div></section>
 <section class="section-tight"><div class="wrap">
   <a class="films-strip reveal" href="films.html">

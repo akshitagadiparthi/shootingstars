@@ -222,3 +222,9 @@ Instagram reels need to be public; collab posts work too. Some privacy browser e
 - **Hero**: full-screen night-sky image (filmmaker filming a meteor shower over a salt flat, blue-to-violet horizon). "We grow brands." top left, "We capture stories." with the call to action bottom right. Phones get a tall version.
 - The header is see-through over the hero and turns solid once you scroll.
 - Images: `assets/brand/hero-sky-1600.webp`, `hero-sky-wide.webp` (2400 px), `hero-sky-tall.webp` (phones). They're drawn by `tools/hero_scene.py` (`python3 tools/hero_scene.py W H figureX horizon out.png seed`), so you can re-render them at any size or move the figure.
+
+## v16 (12 Dec 2026)
+- **Home page in our own style**: a centred night-sky hero. "We grow brands." cycles through cafés, clinics, stores and startups, and tapping the sky sends a shooting star. The six categories are an explorer, where picking one shows its picture and every service inside it (all 10 services are reachable). "Who we help" lists every industry. Client logos sit as a wall inside "Real clients".
+- **Marketing menu** lists all 10 services, grouped under the six categories.
+- **Tailored item pages**: every service, shoot and industry page has its own picture or video, points, steps, questions and client work. These live in `data.js › svcDetail / occDetail / indDetail`. "Who it is for" moved to the end of service pages.
+- Mockups no longer show made-up numbers.

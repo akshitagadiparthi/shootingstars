@@ -32,6 +32,26 @@ def contact_band(head='Have something in <span class="chrome">mind?</span>', sub
 def steps(items, cls=''):
     return '<ol class="flow ' + cls + '">' + ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in items) + '</ol>'
 
+
+def detail_hero(crumb, key, buttons):
+    """Split top section for item pages: words on the left, the item's own picture or video on the right."""
+    return f'''<section class="page-hero detail-hero"><div class="wrap detail-grid">
+  <div class="stack detail-copy">
+    {crumb}
+    <span class="eyebrow" id="{key}-eyebrow">&nbsp;</span>
+    <h1 class="h1" id="{key}-title">&nbsp;</h1>
+    <p class="lead" id="{key}-intro"></p>
+    <div class="row">{buttons}</div>
+  </div>
+  <div class="detail-media reveal" id="{key}-media"></div>
+</div></section>'''
+
+def work_section(key, title='Work we have <span class="chrome">done.</span>'):
+    return f'''<section class="section-tight" id="{key}-work-section" hidden><div class="wrap">
+  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} REAL CLIENT WORK</span><h2 class="h2">{title}</h2></div><a class="btn btn-ghost" href="work.html">All work ↗</a></div>
+  <div id="{key}-work"></div>
+</div></section>'''
+
 # ---------------- HOME ----------------
 STRATEGY_NEEDS = ['Strategy call: more customers', 'Strategy call: ads (performance)', 'Strategy call: video and content', 'Strategy call: brand', 'Strategy call: website', 'Strategy call: SEO and local search']
 
@@ -61,29 +81,23 @@ PAGES['index.html'] = dict(
     title='Shooting Stars Media · Marketing, Video & Websites', page='home', scripts=('reels.js',),
     desc='Marketing agency in Vijayawada, Hyderabad, Vizag and Bangalore. Performance ads, video production, content, branding, websites and SEO, plus photography and films.',
     jsonld='''<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Shooting Stars Media","url":"https://www.shootingstars.co.in/","logo":"https://www.shootingstars.co.in/assets/brand/icon-512.png","image":"https://www.shootingstars.co.in/assets/brand/og-image.jpg","description":"Performance marketing, video production, content, branding, websites and SEO, plus photography and films.","areaServed":["Vijayawada","Hyderabad","Visakhapatnam","Bengaluru"],"alternateName":["Shooting Stars Films","Shooting Stars Marketing Labs"],"sameAs":["https://www.instagram.com/shootingstars_films/","https://www.instagram.com/shootingstars_marketinglabs/"]}</script>''',
-    body=f'''<section class="hero-sky" aria-label="Shooting Stars Media">
+    body=f'''<section class="hero-sky centered" aria-label="Shooting Stars Media" id="hero-sky">
   <picture class="hero-bg"><source media="(max-width: 760px)" srcset="assets/brand/hero-sky-tall.webp"><img src="assets/brand/hero-sky-1600.webp" srcset="assets/brand/hero-sky-1600.webp 1600w, assets/brand/hero-sky-wide.webp 2400w" sizes="100vw" alt="" fetchpriority="high" decoding="async"></picture>
   <div class="wrap hero-sky-in">
-    <div class="hs-top">
-      <span class="eyebrow">{STAR} MARKETING · VIDEO · WEBSITES</span>
-      <h1 class="display hero-h"><span class="w" style="--i:0">We</span> <span class="w" style="--i:1">grow</span> <span class="w" style="--i:2">brands.</span></h1>
-    </div>
-    <div class="hs-bottom">
-      <p class="display hs-accent"><span class="w" style="--i:4">We capture</span> <span class="w" style="--i:5">stories.</span></p>
-      <p class="hs-lead">Ads, reels, branding, websites and SEO.<br><b>One team, from idea to customers.</b></p>
+    <div class="hs-center">
+      <span class="eyebrow">{STAR} MARKETING LABS · SHOOTING STARS FILMS</span>
+      <h1 class="display hero-h"><span class="w" style="--i:0">We grow</span> <span class="rot w" style="--i:1" id="hero-rot" aria-live="off"><span>brands.</span></span><br><span class="hs-accent w" style="--i:3">We capture stories.</span></h1>
+      <p class="hs-lead">Ads, reels, branding, websites and SEO, made by one team.</p>
       <div class="row hero-ctas"><a class="btn btn-light btn-lg" href="#strategy-call" data-strategy>Book a strategy call <span class="arrow-dot" aria-hidden="true">↗</span></a><a class="btn btn-link-light btn-lg" href="#work">See our work</a></div>
-      <p class="cities" data-cities></p>
     </div>
+    <div class="hs-foot"><p class="cities" data-cities></p><button class="wish-hint" type="button" id="hero-wish">{STAR} Tap the sky. Make a wish.</button></div>
   </div>
 </section>
 
-<section class="logos-strip" aria-label="Some of our clients"><div class="wrap"><p class="eyebrow center">TRUSTED BY BUSINESSES WE WORK WITH</p></div>
-  <div class="marquee"><div class="marquee-track" id="home-logos"></div></div>
-</section>
-
 <section class="section" id="services"><div class="wrap">
-  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} WHAT WE DO</span><h2 class="h1">Six ways we <span class="chrome">grow you.</span></h2></div><a class="btn btn-ghost" href="labs.html">All services ↗</a></div>
-  <div class="cats" id="home-cats"></div>
+  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} WHAT WE DO</span><h2 class="h1">Pick what you <span class="chrome">need.</span></h2></div><a class="btn btn-ghost" href="labs.html#services">All 10 services ↗</a></div>
+  <div class="explorer" id="home-cats"></div>
+  <div class="who-help reveal"><span class="eyebrow">{STAR} WHO WE HELP</span><div class="ex-svcs" id="home-help"></div><a class="link" href="films.html">Weddings, events and shoots →</a></div>
 </div></section>
 
 <section class="section-tight" id="work"><div class="wrap">
@@ -91,6 +105,7 @@ PAGES['index.html'] = dict(
   <div class="filters" id="home-work-filters" role="group" aria-label="Filter work"></div>
   <div id="home-work"></div>
   <div class="photo-strip" id="home-photos"></div>
+  <div class="logo-wall reveal"><p class="eyebrow">{STAR} BRANDS WE WORK WITH</p><div id="home-logos"></div></div>
 </div></section>
 
 <section class="section-tight"><div class="wrap">
@@ -185,6 +200,10 @@ PAGES['films.html'] = dict(
   <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} QUESTIONS</span><h2 class="h2">Before you <span class="chrome">book.</span></h2></div><a class="btn btn-ghost" href="faq.html">All questions ↗</a></div>
   <div class="max-760" id="films-faq"></div>
 </div></section>
+<section class="section-tight"><div class="wrap">
+  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} HOW BOOKING WORKS</span><h2 class="h2">Simple <span class="chrome">and clear.</span></h2></div></div>
+  {steps([('Enquire', 'Share the date, venue and what you need'), ('Check', 'We confirm availability and price'), ('Confirm', 'Your date is booked once you confirm'), ('Shoot &amp; deliver', 'We shoot, edit and send your files')])}
+</div></section>
 ''' + contact_band('Let’s plan <span class="chrome">your shoot.</span>', 'Share your date and occasion. We will check availability and price.', 'Hi Shooting Stars, I am looking for a photo or video shoot. Can you share availability and price?', 'enquiry.html'))
 
 # ---------------- WORK ----------------
@@ -203,28 +222,32 @@ PAGES['work.html'] = dict(
 
 # ---------------- SERVICE ----------------
 PAGES['service.html'] = dict(
-    title='Service', page='service',
+    title='Service', page='service', scripts=('reels.js',),
     desc='Marketing services by Shooting Stars Marketing Labs.',
-    body=page_hero(crumbs(('Home', 'index.html'), ('Marketing', 'labs.html'), '#svc-crumb'), 'MARKETING LABS',
-        'Logo &amp; Branding', '', '<a class="btn btn-primary" data-svc-link href="proposal.html">Get a free plan ↗</a><span data-svc-wa></span>', h1_id='svc-title', lead_id='svc-intro') + f'''
-<section class="section-tight"><div class="wrap grid g2">
-  <div class="card stack reveal"><span class="eyebrow">WHO IT IS FOR</span><p class="lead" id="svc-who"></p></div>
-  <div class="card stack reveal"><span class="eyebrow">THE PROBLEM IT SOLVES</span><p class="lead" id="svc-problem"></p></div>
+    body=detail_hero(crumbs(('Home', 'index.html'), ('Marketing', 'labs.html'), '#svc-crumb'), 'svc',
+        '<a class="btn btn-primary btn-lg" href="#strategy-call" data-strategy id="svc-call">Book a strategy call</a><a class="btn btn-ghost btn-lg" data-svc-link href="proposal.html">Get a plan ↗</a><span data-svc-wa></span>') + f'''
+<section class="section-tight"><div class="wrap">
+  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} WHAT CHANGES FOR YOU</span><h2 class="h2">Why it <span class="chrome">matters.</span></h2></div></div>
+  <ol class="gets" id="svc-gets"></ol>
 </div></section>
-<section class="section-tight"><div class="wrap grid g2">
-  <div class="card stack reveal"><span class="eyebrow">WHAT IS INCLUDED</span><ul class="ticks" id="svc-includes"></ul></div>
-  <div class="card stack reveal"><span class="eyebrow">TIME &amp; PRICE</span><p><b>Timeline:</b> agreed in your plan, based on the work.</p><p><b>Price:</b> we send a clear quote after a free call. No hidden charges.</p></div>
+<section class="section-tight"><div class="wrap grid g2 svc-scope">
+  <div class="card stack reveal"><span class="eyebrow">WHAT IS INCLUDED</span><ul class="ticks big" id="svc-includes"></ul><p class="muted" id="svc-output"></p></div>
+  <div class="card stack reveal"><span class="eyebrow">TIME &amp; PRICE</span><p><b>Timeline:</b> agreed in your plan, based on the work.</p><p><b>Price:</b> a clear quote after we talk. No hidden charges.</p><a class="btn btn-primary" href="#strategy-call" data-strategy>Talk to us</a></div>
 </div></section>
 <section class="section-tight"><div class="wrap">
-  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} HOW IT WORKS</span><h2 class="h2">Four simple <span class="chrome">steps.</span></h2></div></div>
-  {steps([('Discuss', 'Tell us what you need'), ('Plan', 'We suggest the right approach'), ('Create', 'Our team brings it to life'), ('Deliver', 'You receive the agreed work')])}
+  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} HOW WE DO IT</span><h2 class="h2" id="svc-steps-title">Step by <span class="chrome">step.</span></h2></div></div>
+  <ol class="flow" id="svc-steps"></ol>
+</div></section>
+''' + work_section('svc') + f'''
+<section class="section-tight"><div class="wrap grid g2 svc-faq-wrap">
+  <div class="stack"><span class="eyebrow">{STAR} THE PROBLEM IT SOLVES</span><p class="h3" id="svc-problem"></p></div>
+  <div class="stack"><span class="eyebrow">{STAR} QUESTIONS</span><div id="svc-faq"></div></div>
 </div></section>
 <section class="section-tight"><div class="wrap">
-  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} QUESTIONS</span><h2 class="h2">Good to <span class="chrome">know.</span></h2></div></div>
-  <div class="max-760" id="svc-faq"></div>
+  <div class="who-card reveal"><span class="eyebrow">WHO IT IS FOR</span><p class="lead" id="svc-who"></p></div>
 </div></section>
 <section class="section-tight"><div class="wrap">
-  <div class="section-head"><div class="stack"><h2 class="h2">More services</h2></div></div>
+  <div class="section-head"><div class="stack"><h2 class="h2" id="svc-more-title">More services</h2></div><a class="btn btn-ghost" href="labs.html#services">All services ↗</a></div>
   <div class="grid g3 compact-m" id="svc-more"></div>
 </div></section>
 ''' + contact_band('Need this for <span class="chrome">your business?</span>', 'Tell us a little. We will call you with a plan.', 'Hi Shooting Stars, I would like to know more about your marketing services.', 'proposal.html'))
@@ -239,15 +262,20 @@ PAGES['industries.html'] = dict(
 <section class="section-tight"><div class="wrap"><div class="grid g3 ind-grid" id="ind-grid"></div></div></section>''' + contact_band())
 
 PAGES['industry.html'] = dict(
-    title='Industry', page='industry',
+    title='Industry', page='industry', scripts=('reels.js',),
     desc='Marketing for your industry by Shooting Stars Marketing Labs.',
-    body=page_hero(crumbs(('Home', 'index.html'), ('Marketing', 'labs.html'), ('Industries', 'industries.html'), '#ind-crumb'), 'INDUSTRY',
-        'New Businesses &amp; Startups', '', '<a class="btn btn-primary" data-ind-link href="proposal.html">Talk to our team ↗</a>', h1_id='ind-title', lead_id='ind-intro') + f'''
+    body=detail_hero(crumbs(('Home', 'index.html'), ('Marketing', 'labs.html'), ('Industries', 'industries.html'), '#ind-crumb'), 'ind',
+        '<a class="btn btn-primary btn-lg" href="#strategy-call" data-strategy>Book a strategy call</a><a class="btn btn-ghost btn-lg" data-ind-link href="proposal.html">Get a plan ↗</a>') + f'''
+<section class="section-tight"><div class="wrap">
+  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} WHAT MAKES IT HARD</span><h2 class="h2">We know your <span class="chrome">market.</span></h2></div></div>
+  <ol class="gets" id="ind-challenges"></ol>
+</div></section>
 <section class="section-tight"><div class="wrap">
   <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} HOW WE HELP</span><h2 class="h2">Services that <span class="chrome">fit.</span></h2></div></div>
   <div class="grid g3 compact-m" id="ind-services"></div>
   <p class="note mt-m" id="ind-note" hidden>Healthcare promotion follows the rules that apply to medical advertising. We plan content with that in mind.</p>
 </div></section>
+''' + work_section('ind') + f'''
 <section class="section-tight"><div class="wrap stack" id="ind-stages"></div></section>
 ''' + contact_band())
 
@@ -255,8 +283,12 @@ PAGES['industry.html'] = dict(
 PAGES['shoot.html'] = dict(
     title='Shoot', page='shoot', scripts=('reels.js',),
     desc='Photo and video shoots by Shooting Stars Films.',
-    body=page_hero(crumbs(('Home', 'index.html'), ('Photography & Films', 'films.html'), '#sh-crumb'), 'SHOOTING STARS FILMS',
-        'Sports Coverage', '', '<a class="btn btn-primary" data-sh-link href="enquiry.html">Check availability &amp; price ↗</a><span data-sh-wa></span>', h1_id='sh-title', lead_id='sh-intro') + f'''
+    body=detail_hero(crumbs(('Home', 'index.html'), ('Photography & Films', 'films.html'), '#sh-crumb'), 'sh',
+        '<a class="btn btn-primary btn-lg" data-sh-link href="enquiry.html">Check availability &amp; price ↗</a><span data-sh-wa></span>') + f'''
+<section class="section-tight"><div class="wrap grid g2 svc-scope">
+  <div class="card stack reveal"><span class="eyebrow">WHAT WE COVER</span><ul class="ticks big" id="sh-cover"></ul></div>
+  <div class="card stack reveal"><span class="eyebrow">WHAT YOU GET</span><ul class="ticks big" id="sh-gets"></ul><p class="price-chip" id="sh-price" hidden></p></div>
+</div></section>
 <section class="section-tight nebula" id="sh-constellation-section" hidden><div class="wrap">
   <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} A WEDDING, STAR BY STAR</span><h2 class="h2">Every ceremony, <span class="chrome">its own star.</span></h2></div></div>
   <div class="constellation reveal" id="sh-constellation"></div>
@@ -268,6 +300,10 @@ PAGES['shoot.html'] = dict(
 <section class="section-tight" id="compare"><div class="wrap grid g2">
   <div class="card stack reveal mode-card"><span class="eyebrow">INSTANT · PHONE</span><h3 class="h3">Quick and affordable</h3><p>Reels and short videos, ready fast.</p><p class="from">From <b>₹1,699</b> + GST</p><a class="btn btn-ghost" href="films.html?mode=instant#packages">Instant packages</a></div>
   <div class="card stack reveal mode-card"><span class="eyebrow">PROFESSIONAL · CINEMA CAMERAS</span><h3 class="h3">Cinematic photos and films</h3><p>Professional crew and full editing.</p><p class="from">Price based on package</p><a class="btn btn-ghost" href="films.html?mode=professional#packages">Professional packages</a></div>
+</div></section>
+<section class="section-tight"><div class="wrap">
+  <div class="section-head"><div class="stack"><span class="eyebrow">{STAR} HOW BOOKING WORKS</span><h2 class="h2">Simple <span class="chrome">and clear.</span></h2></div></div>
+  {steps([('Enquire', 'Share the date, venue and what you need'), ('Check', 'We confirm availability and price'), ('Confirm', 'Your date is booked once you confirm'), ('Shoot &amp; deliver', 'We shoot, edit and send your files')])}
 </div></section>
 ''' + contact_band('Let’s plan <span class="chrome">your shoot.</span>', 'Share your date and venue. We will check availability and price.', 'Hi Shooting Stars, I am looking for a photo or video shoot.', 'enquiry.html'))
 

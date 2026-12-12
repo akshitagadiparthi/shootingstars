@@ -140,15 +140,20 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
   await page.goto(BASE + 'index.html');
   await page.waitForSelector('#home-work .reel-card');
   ok((await page.textContent('h1')).includes('We grow brands'), 'headline');
-  ok(await page.evaluate(() => document.querySelectorAll('#home-cats .cat').length === 6), 'six categories');
+  ok(await page.evaluate(() => document.querySelectorAll('#home-cats .ex-tab').length === 6), 'six categories');
+  ok(await page.evaluate(() => document.querySelectorAll('#home-cats .ex-svc').length === 10), 'all 10 services stay reachable from the categories');
+  await page.click('#home-cats .ex-tab[data-i="5"]');
+  ok(await page.isVisible('#ex-p5') && !(await page.isVisible('#ex-p0')), 'picking a category shows its services');
+  ok(await page.evaluate(() => document.querySelectorAll('#home-help a').length === 7), 'who we help: every industry');
   const catText = await page.textContent('#home-cats');
   ok(['Performance', 'Video production', 'Content creation', 'Brand strategy', 'Website', 'SEO & local search'].every((t) => catText.includes(t)), 'categories match the brief');
-  ok(await page.evaluate(() => document.querySelectorAll('#home-logos img').length === 26 && [...document.querySelectorAll('#home-logos img')].slice(0, 13).every((i) => i.alt)), 'client logos loop (13, doubled)');
-  ok(!(await page.$('#wish-sky')) && !(await page.$('#home-help')) && !(await page.$('.flow')), 'home keeps only the main sections');
+  ok(await page.evaluate(() => document.querySelectorAll('#home-logos img').length === 13 && [...document.querySelectorAll('#home-logos img')].every((i) => i.alt)), 'client logo wall (13)');
+  ok(!(await page.$('#wish-sky')) && !(await page.$('.flow')), 'home keeps only the main sections');
   ok((await page.textContent('[data-cities]')).includes('Vijayawada · Hyderabad · Vizag · Bangalore'), 'cities shown');
   ok(!(await page.$('.constellation')), 'no constellation on the home page');
   ok(await page.evaluate(() => { const i = document.querySelector('.hero-bg img'); return i && i.complete && i.naturalWidth > 0; }), 'night-sky hero image loads');
   ok((await page.textContent('.hs-accent')).includes('We capture stories'), 'second headline');
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(500);
   ok(await page.evaluate(() => getComputedStyle(document.querySelector('.site-header')).backgroundColor === 'rgba(0, 0, 0, 0)'), 'header is see-through over the hero');
   await page.evaluate(() => document.querySelector('#home-work .rail').scrollIntoView());
   await page.waitForSelector('#home-work video', { timeout: 5000 });
@@ -177,6 +182,19 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
   await page.waitForSelector('#strategy-call .success', { timeout: 5000 }).catch(() => null);
   const callBody = posts.find((x) => x.type === 'callback' && x.data && x.data.name === 'Strategy Test');
   ok(callBody && String(callBody.data.need).startsWith('Strategy call'), 'strategy call reaches the Sheet as a callback');
+
+  console.log('Tailored item pages');
+  const seen = new Set();
+  for (const u of ['service.html?s=online-advertising', 'service.html?s=seo-and-local-search', 'service.html?s=logo-and-branding']) {
+    await page.goto(BASE + u); await page.waitForTimeout(300);
+    seen.add(await page.textContent('#svc-gets') + await page.textContent('#svc-steps') + await page.textContent('#svc-faq'));
+  }
+  ok(seen.size === 3, 'each service page has its own points, steps and questions');
+  ok(await page.evaluate(() => { const w = document.querySelector('.who-card'); const s = document.querySelector('#svc-gets'); return w && s && (s.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING); }), '“Who it is for” comes near the end');
+  await page.goto(BASE + 'shoot.html?t=store-launches'); await page.waitForTimeout(300);
+  ok((await page.textContent('#sh-cover')).includes('Ribbon cutting'), 'shoot pages list what they cover');
+  await page.goto(BASE + 'industry.html?i=hospitals-and-clinics'); await page.waitForTimeout(600);
+  ok((await page.textContent('#ind-challenges')).includes('Patients search') && await page.isVisible('#ind-work-section'), 'industry pages show their challenges and client work');
 
   console.log('Films: Instagram player');
   await page.goto(BASE + 'films.html');

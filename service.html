@@ -29,31 +29,41 @@
 </head>
 <body data-page="service">
 <main id="main" class="accent-labs">
-<section class="page-hero"><div class="wrap">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">›</span><a href="labs.html">Marketing</a><span aria-hidden="true">›</span><span aria-current="page" id="svc-crumb"></span></nav>
-<span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> MARKETING LABS</span>
-<h1 class="h1 mt-s" id="svc-title">Logo &amp; Branding</h1>
-<p class="lead" id="svc-intro"></p>
-<div class="row"><a class="btn btn-primary" data-svc-link href="proposal.html">Get a free plan ↗</a><span data-svc-wa></span></div>
-</div></section>
-<section class="section-tight"><div class="wrap grid g2">
-  <div class="card stack reveal"><span class="eyebrow">WHO IT IS FOR</span><p class="lead" id="svc-who"></p></div>
-  <div class="card stack reveal"><span class="eyebrow">THE PROBLEM IT SOLVES</span><p class="lead" id="svc-problem"></p></div>
-</div></section>
-<section class="section-tight"><div class="wrap grid g2">
-  <div class="card stack reveal"><span class="eyebrow">WHAT IS INCLUDED</span><ul class="ticks" id="svc-includes"></ul></div>
-  <div class="card stack reveal"><span class="eyebrow">TIME &amp; PRICE</span><p><b>Timeline:</b> agreed in your plan, based on the work.</p><p><b>Price:</b> we send a clear quote after a free call. No hidden charges.</p></div>
+<section class="page-hero detail-hero"><div class="wrap detail-grid">
+  <div class="stack detail-copy">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">›</span><a href="labs.html">Marketing</a><span aria-hidden="true">›</span><span aria-current="page" id="svc-crumb"></span></nav>
+    <span class="eyebrow" id="svc-eyebrow">&nbsp;</span>
+    <h1 class="h1" id="svc-title">&nbsp;</h1>
+    <p class="lead" id="svc-intro"></p>
+    <div class="row"><a class="btn btn-primary btn-lg" href="#strategy-call" data-strategy id="svc-call">Book a strategy call</a><a class="btn btn-ghost btn-lg" data-svc-link href="proposal.html">Get a plan ↗</a><span data-svc-wa></span></div>
+  </div>
+  <div class="detail-media reveal" id="svc-media"></div>
 </div></section>
 <section class="section-tight"><div class="wrap">
-  <div class="section-head"><div class="stack"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> HOW IT WORKS</span><h2 class="h2">Four simple <span class="chrome">steps.</span></h2></div></div>
-  <ol class="flow "><li><b>Discuss</b><span>Tell us what you need</span></li><li><b>Plan</b><span>We suggest the right approach</span></li><li><b>Create</b><span>Our team brings it to life</span></li><li><b>Deliver</b><span>You receive the agreed work</span></li></ol>
+  <div class="section-head"><div class="stack"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> WHAT CHANGES FOR YOU</span><h2 class="h2">Why it <span class="chrome">matters.</span></h2></div></div>
+  <ol class="gets" id="svc-gets"></ol>
+</div></section>
+<section class="section-tight"><div class="wrap grid g2 svc-scope">
+  <div class="card stack reveal"><span class="eyebrow">WHAT IS INCLUDED</span><ul class="ticks big" id="svc-includes"></ul><p class="muted" id="svc-output"></p></div>
+  <div class="card stack reveal"><span class="eyebrow">TIME &amp; PRICE</span><p><b>Timeline:</b> agreed in your plan, based on the work.</p><p><b>Price:</b> a clear quote after we talk. No hidden charges.</p><a class="btn btn-primary" href="#strategy-call" data-strategy>Talk to us</a></div>
 </div></section>
 <section class="section-tight"><div class="wrap">
-  <div class="section-head"><div class="stack"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> QUESTIONS</span><h2 class="h2">Good to <span class="chrome">know.</span></h2></div></div>
-  <div class="max-760" id="svc-faq"></div>
+  <div class="section-head"><div class="stack"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> HOW WE DO IT</span><h2 class="h2" id="svc-steps-title">Step by <span class="chrome">step.</span></h2></div></div>
+  <ol class="flow" id="svc-steps"></ol>
+</div></section>
+<section class="section-tight" id="svc-work-section" hidden><div class="wrap">
+  <div class="section-head"><div class="stack"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> REAL CLIENT WORK</span><h2 class="h2">Work we have <span class="chrome">done.</span></h2></div><a class="btn btn-ghost" href="work.html">All work ↗</a></div>
+  <div id="svc-work"></div>
+</div></section>
+<section class="section-tight"><div class="wrap grid g2 svc-faq-wrap">
+  <div class="stack"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> THE PROBLEM IT SOLVES</span><p class="h3" id="svc-problem"></p></div>
+  <div class="stack"><span class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg> QUESTIONS</span><div id="svc-faq"></div></div>
 </div></section>
 <section class="section-tight"><div class="wrap">
-  <div class="section-head"><div class="stack"><h2 class="h2">More services</h2></div></div>
+  <div class="who-card reveal"><span class="eyebrow">WHO IT IS FOR</span><p class="lead" id="svc-who"></p></div>
+</div></section>
+<section class="section-tight"><div class="wrap">
+  <div class="section-head"><div class="stack"><h2 class="h2" id="svc-more-title">More services</h2></div><a class="btn btn-ghost" href="labs.html#services">All services ↗</a></div>
   <div class="grid g3 compact-m" id="svc-more"></div>
 </div></section>
 <section class="section" id="contact"><div class="wrap">
@@ -81,6 +91,7 @@
 <script src="assets/js/data.js"></script>
 <script src="assets/js/site.js"></script>
 <script src="assets/js/art.js"></script>
+<script src="assets/js/reels.js"></script>
 <script src="assets/js/pages.js"></script>
 <script src="assets/js/forms.js"></script>
 </body>
