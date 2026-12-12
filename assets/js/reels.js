@@ -16,7 +16,7 @@
   const CAT_COLOUR = {
     weddings: 'var(--rose)', celebrations: 'var(--rose)', sports: 'var(--sky)', automotive: 'var(--sky)', corporate: 'var(--sky)',
     store: 'var(--mint)', photography: 'var(--mint)', realestate: 'var(--mint)', brand: 'var(--violet)', movies: 'var(--violet)',
-    latest: 'var(--violet)', featured: 'var(--ink)'
+    latest: 'var(--violet)', featured: 'var(--ink)', cafes: 'var(--rose)', retail: 'var(--violet)', healthcare: 'var(--sky)'
   };
   const colour = (r) => CAT_COLOUR[r.category] || 'var(--ink)';
   const yes = (v) => v === true || String(v).toUpperCase() === 'TRUE';
@@ -36,7 +36,7 @@
   const visible = (reels) => reels.filter(SS.playable).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
   SS.visibleReels = visible;
   /** Mix categories so no single type (e.g. weddings) dominates: business work first. */
-  const MIX = ['brand', 'store', 'sports', 'weddings', 'movies', 'automotive', 'corporate', 'photography', 'celebrations', 'realestate', 'featured', 'latest'];
+  const MIX = ['retail', 'cafes', 'healthcare', 'brand', 'store', 'sports', 'weddings', 'movies', 'automotive', 'corporate', 'photography', 'celebrations', 'realestate', 'featured', 'latest'];
   SS.mixReels = function (reels) {
     const by = {};
     visible(reels).forEach((r) => (by[r.category] = by[r.category] || []).push(r));
@@ -163,14 +163,15 @@
   const lazy = 'IntersectionObserver' in window
     ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { lazy.unobserve(e.target); SS.embed(e.target, e.target._reel, e.target._opts); } }), { rootMargin: '250px 0px' })
     : null;
-  function lazyEmbed(frame, r, opts) { frame._reel = r; frame._opts = opts; if (lazy) lazy.observe(frame); else SS.embed(frame, r, opts); }
+  // our own video files are cheap (poster + a few KB), so they show at once; only Instagram waits
+  function lazyEmbed(frame, r, opts) { frame._reel = r; frame._opts = opts; if (lazy && !r.video) lazy.observe(frame); else SS.embed(frame, r, opts); }
 
   function card(r, list) {
     const el = document.createElement('article');
     el.className = 'reel-card reveal';
     el.style.setProperty('--c', colour(r));
     const open = () => SS.openStory(list, list.indexOf(r));
-    el.innerHTML = `<header><strong>${esc(r.chapter || r.title || 'Reel')}</strong><span><i></i>${esc(D.reelCategories[r.category] || '')}</span></header><div class="reel-frame"></div><footer><button type="button" data-full>⤢ Full screen</button><a href="enquiry.html?shoot=${encodeURIComponent(r.category)}">Shoot like this ↗</a></footer>`;
+    el.innerHTML = `<header><strong>${esc(r.chapter || r.title || 'Reel')}</strong><span><i></i>${esc(D.reelCategories[r.category] || '')}</span></header><div class="reel-frame"></div><footer><button type="button" data-full>⤢ Full screen</button>${r.client ? '<a href="#strategy-call" data-strategy>Grow like this ↗</a>' : `<a href="enquiry.html?shoot=${encodeURIComponent(r.category)}">Shoot like this ↗</a>`}</footer>`;
     el.querySelector('[data-full]').addEventListener('click', open);
     lazyEmbed(el.querySelector('.reel-frame'), r, { onOpen: open });
     return el;
@@ -223,7 +224,7 @@
     // business work first, so the company doesn't read as weddings-only
     const ig = SS.mixReels(list).find((x) => !x.video) || list.find((x) => !x.video);
     const own = list.find((x) => x.video && yes(x.featured));
-    const r = own || (C.HERO_VIDEO ? { id: 'video-hero', title: 'Shooting Stars Films', category: 'featured', video: C.HERO_VIDEO, poster: C.HERO_POSTER || '' } : ig);
+    const r = (C.HERO_VIDEO ? { id: 'video-hero', title: 'Shooting Stars work', category: 'featured', video: C.HERO_VIDEO, poster: C.HERO_POSTER || '' } : own) || ig;
     if (r) SS.embed(frame, r, { autoplay: true, fallback: r === ig ? null : ig });
   };
 
@@ -260,7 +261,7 @@
       title.textContent = r.chapter || r.title || '';
       el.querySelector('.count').textContent = list.length > 1 ? `${i + 1} / ${list.length}` : '';
       SS.$$('.story-next, [data-prev], .side.r', el).forEach((b) => { b.hidden = list.length < 2; });
-      el.querySelector('[data-shoot]').href = 'enquiry.html?shoot=' + encodeURIComponent(r.category);
+      el.querySelector('[data-shoot]').href = r.client ? 'proposal.html' : 'enquiry.html?shoot=' + encodeURIComponent(r.category);
       const ig = el.querySelector('[data-ig]');
       ig.hidden = !r.id || String(r.id).startsWith('video-');
       ig.href = permalink(r);

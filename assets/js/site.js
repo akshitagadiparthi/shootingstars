@@ -31,7 +31,7 @@
 
   /* ---------- header & footer ---------- */
   const page = document.body.dataset.page || '';
-  const MARKETING = D.services.map((s) => [`service.html?s=${s.slug}`, s.name]).concat([['industries.html', 'Industries We Serve']]);
+  const MARKETING = D.categories.map((c) => [`service.html?s=${c.slug}`, c.label]).concat([['labs.html#services', 'All marketing services'], ['industries.html', 'Industries We Serve']]);
   const FILMS = D.occasions.filter((o) => o.slug !== 'movie-promotions').map((o) => [`shoot.html?t=${o.slug}`, o.name]).concat([['films.html#packages', 'Packages & Pricing']]);
   const nav = [
     ['index.html', 'Home', ['home']],
@@ -66,11 +66,44 @@
           : `<a href="${h}"${ks.includes(page) ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
       </nav>
       <div class="row">
-        <a class="btn btn-primary btn-sm header-cta" href="start.html">Get a Quote ↗</a>
+        <a class="btn btn-ghost btn-sm header-quote" href="start.html">Get a quote</a>
+        <a class="btn btn-primary btn-sm header-cta" href="#strategy-call" data-strategy><span class="long">Book a strategy call</span><span class="short">Book a call</span></a>
         <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="ss-menu"><span></span></button>
       </div>
     </div>`;
   document.body.prepend(header);
+  // the toolbar slims down once you scroll
+  const shrink = () => header.classList.toggle('shrink', scrollY > 24);
+  addEventListener('scroll', shrink, { passive: true }); shrink();
+
+  /* ---------- "Book a strategy call": a short form in a pop-up, from any page ---------- */
+  const call = document.createElement('dialog');
+  call.className = 'call-dialog';
+  call.id = 'strategy-call';
+  call.setAttribute('aria-label', 'Book a strategy call');
+  call.innerHTML = `<form class="form callback" id="form-strategy" novalidate>
+      <button class="x" type="button" aria-label="Close" data-close>✕</button>
+      <span class="eyebrow">${SS.star} STRATEGY CALL</span>
+      <strong class="h2">Book a strategy <span class="chrome">call.</span></strong>
+      <p class="muted">Tell us about your business. We call you back with ideas you can use.</p>
+      <label class="field"><span>Your name *</span><input type="text" name="name" required maxlength="120" autocomplete="name"></label>
+      <label class="field"><span>Phone or WhatsApp *</span><input type="tel" name="phone" required maxlength="20" pattern="[\\d\\s+\\-\\(\\)]{7,20}" autocomplete="tel" inputmode="tel"></label>
+      <label class="field"><span>What do you want to grow?</span><select name="need"><option>Strategy call: more customers</option><option>Strategy call: ads (performance)</option><option>Strategy call: video and content</option><option>Strategy call: brand</option><option>Strategy call: website</option><option>Strategy call: SEO and local search</option></select></label>
+      <label class="check"><input type="checkbox" name="consent" value="yes" required><span>You may contact me about this request (<a href="privacy.html" target="_blank">privacy</a>).</span></label>
+      <button class="btn btn-primary btn-lg" type="submit">${SS.star} Book my call</button>
+    </form>`;
+  document.body.append(call);
+  SS.openCall = (need) => {
+    if (need) { const sel = call.querySelector('select'); const o = Array.from(sel.options).find((x) => x.text.toLowerCase().includes(need)); if (o) sel.value = o.text; }
+    if (call.showModal) call.showModal(); else call.setAttribute('open', '');
+    setTimeout(() => call.querySelector('input[name="name"]').focus(), 50);
+  };
+  call.addEventListener('click', (e) => { if (e.target === call || e.target.closest('[data-close]')) call.close(); });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-strategy]'); if (!a) return;
+    e.preventDefault(); SS.openCall(a.dataset.strategy);
+  });
+  if (location.hash === '#strategy-call') setTimeout(() => SS.openCall(), 300);
 
   const menu = document.createElement('div');
   menu.className = 'mobile-menu';
@@ -84,7 +117,7 @@
       <img src="assets/brand/logo-horizontal-black.svg" alt="Shooting Stars" style="height:26px;width:auto">
       <button class="menu-btn" type="button" aria-label="Close menu" style="display:inline-flex">✕</button>
     </div>
-    <div class="row menu-cta"><a class="btn btn-primary" href="enquiry.html">Book a shoot</a><a class="btn btn-ghost" href="proposal.html">Grow my business</a></div>
+    <div class="row menu-cta"><a class="btn btn-primary" href="#strategy-call" data-strategy>Book a strategy call</a><a class="btn btn-ghost" href="enquiry.html">Book a shoot</a></div>
     ${nav.map(([h, t, , sub]) => sub
       ? `<details class="menu-group"><summary class="big">${t}</summary><a class="sub" href="${h}">All ${t.toLowerCase()} →</a>${sub.map(([sh, st]) => `<a class="sub" href="${sh}">${SS.esc(st)}</a>`).join('')}</details>`
       : `<a class="big" href="${h}">${t}</a>`).join('')}
@@ -110,6 +143,7 @@
     C.WHATSAPP ? `<a href="${SS.whatsapp()}" target="_blank" rel="noopener">WhatsApp</a>` : '',
     C.EMAIL ? `<a href="mailto:${SS.esc(C.EMAIL)}">${SS.esc(C.EMAIL)}</a>` : '',
     C.ADDRESS ? `<span class="muted small">${SS.esc(C.ADDRESS)}</span>` : '',
+    (C.CITIES || []).length ? `<span class="muted small">${C.CITIES.map(SS.esc).join(' · ')}</span>` : '',
     C.LOCATION ? `<span class="muted small">${SS.esc(C.LOCATION)}${(C.AREAS || []).length ? ' · also ' + C.AREAS.filter((a) => !String(C.LOCATION).includes(a)).map(SS.esc).join(', ') : ''}</span>` : '',
     `<a href="${C.INSTAGRAM_FILMS}" target="_blank" rel="noopener">Instagram · Films</a>`,
     `<a href="${C.INSTAGRAM_LABS}" target="_blank" rel="noopener">Instagram · Marketing</a>`
@@ -137,9 +171,8 @@
   if (!['enquiry', 'proposal', 'apply', 'network'].includes(page)) {
     const dock = document.createElement('div');
     dock.className = 'dock';
-    dock.innerHTML = C.WHATSAPP
-      ? `<a class="btn btn-primary" href="${SS.whatsapp()}" target="_blank" rel="noopener">WhatsApp</a>${C.PHONE ? `<a class="btn btn-ghost" href="${SS.call()}">Call</a>` : ''}<a class="btn btn-ghost" href="start.html">Get a quote</a>`
-      : `<a class="btn btn-primary" href="enquiry.html">Book a shoot</a><a class="btn btn-ghost" href="proposal.html">Grow my business</a>`;
+    dock.innerHTML = `<a class="btn btn-primary" href="#strategy-call" data-strategy>Book a call</a>` +
+      (C.WHATSAPP ? `<a class="btn btn-ghost" href="${SS.whatsapp()}" target="_blank" rel="noopener">WhatsApp</a>` : `<a class="btn btn-ghost" href="enquiry.html">Book a shoot</a>`);
     document.body.append(dock);
     // the dock appears once the page's own buttons have scrolled away
     const dockToggle = () => dock.classList.toggle('show', scrollY > innerHeight * 0.55);
@@ -200,7 +233,14 @@
       })
       .catch(() => null);
   }
+  // real client work (hosted here) always comes first, whatever the Sheet holds
+  const withClients = (v) => ({ ...v, reels: D.clientReels.concat((v.reels || []).filter((r) => !String(r.id || '').startsWith('cw-'))) });
+  let mergedPromise = null;
   SS.content = function () {
+    if (!mergedPromise) mergedPromise = loadContent().then(withClients);
+    return mergedPromise;
+  };
+  function loadContent() {
     if (contentPromise) return contentPromise;
     const fallback = { reels: D.reels, jobs: D.jobs, packages: D.packages, settings: D.settings, instagram: [], live: false };
     if (!C.API_URL) return (contentPromise = Promise.resolve(fallback));
@@ -209,7 +249,7 @@
     if (cached && cached.v && Date.now() - cached.t < 7 * 864e5) return (contentPromise = Promise.resolve(cached.v));
     contentPromise = Promise.race([fresh.then((v) => v || fallback), new Promise((res) => setTimeout(() => res(fallback), FIRST_WAIT))]);
     return contentPromise;
-  };
+  }
   // start loading as early as possible
   if (C.API_URL) SS.content();
 

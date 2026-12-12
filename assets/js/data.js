@@ -34,6 +34,9 @@ window.SS_DATA = (function () {
     { key: 'Print & Brochures', name: 'Brochures & Print Design', intro: 'Professional menus, brochures and promotional materials.',
       who: 'Restaurants, clinics, schools and shops that hand out printed material.', problem: 'Untidy print makes a business look careless.',
       includes: ['Menus and brochures', 'Flyers and posters', 'Hoardings and banners', 'Print-ready files'], output: 'Print-ready designs.' },
+    { key: 'Websites', name: 'SEO & Local Search', intro: 'Show up when nearby customers search on Google and Maps.',
+      who: 'Shops, clinics, cafés and services that customers search for nearby.', problem: 'If you are not in the top results, customers call someone else.',
+      includes: ['Google Business Profile setup', 'Website SEO basics', 'Reviews and local listings', 'Monthly ranking report'], output: 'Better Google and Maps visibility, with a monthly report.' },
     { key: 'Growth Strategy', name: 'Business Marketing Plan', intro: 'Find the right marketing for your business and budget.',
       who: 'Businesses not sure where to spend on marketing.', problem: 'Spending on everything means nothing works well.',
       includes: ['Review of your business and competitors', 'Who your customers are', 'Which channels to use', 'A simple monthly plan'], output: 'A clear plan you can follow.' }
@@ -45,6 +48,7 @@ window.SS_DATA = (function () {
     { label: 'I want more customers', service: 'Online Advertising' },
     { label: 'I need someone to manage my social media', service: 'Social Media Management' },
     { label: 'I need a website', service: 'Website Design' },
+    { label: 'I want to show up on Google', service: 'SEO & Local Search' },
     { label: 'I want to sell products online', service: 'Start Selling Online' },
     { label: 'I need professional photos and videos', service: 'Photos, Videos & Reels' },
     { label: 'I need help growing my business', service: 'Business Marketing Plan' },
@@ -117,12 +121,37 @@ window.SS_DATA = (function () {
    * clients:      { name: 'Client name', logo: 'assets/clients/name.svg' }  (with permission)
    */
   const testimonials = [];
-  const clients = [];
+  // Client logos (shared by the client with permission to show)
+  const clients = [
+    ['Rapport', 'rapport'], ['Kava Café', 'kava-cafe'], ['Bread Box', 'bread-box'], ['Asram Hospitals', 'asram'], ['Sandhya Eye Hospitals', 'sandhya-eye-hospitals'],
+    ['Popular Shoe Mart', 'popular-shoe-mart'], ['Rusted Spoon', 'rusted-spoon'], ['Mohan', 'mohan'], ['Laila Group', 'laila-group'], ['Allchem', 'allchem'],
+    ['Profit Shoe Company', 'profit-shoe-company'], ['Visudha Ayurveda', 'visudha-ayurveda'], ['Cinderella Laundry & Dry Cleaners', 'cinderella-laundry']
+  ].map(([name, f]) => ({ name, logo: `assets/clients/${f}.webp` }));
+
+  // The six things we do (home page). slug = the service page each one opens.
+  const categories = [
+    { label: 'Performance', title: 'Ads that bring customers.', line: 'Google, Instagram and Facebook ads, tracked to every enquiry.', slug: 'online-advertising', img: 'assets/work/footwear-sandals.webp' },
+    { label: 'Video production', title: 'Reels people stop for.', line: 'Shoots, edits and reels for your brand.', slug: 'photos-videos-and-reels', video: 'assets/work/r6.mp4', img: 'assets/work/r6.webp' },
+    { label: 'Content creation', title: 'Posts that look the part.', line: 'Monthly content and posting, done for you.', slug: 'social-media-management', img: 'assets/work/cafe-paneer.webp' },
+    { label: 'Brand strategy', title: 'A brand people remember.', line: 'Logo, look and message that fit together.', slug: 'logo-and-branding', img: 'assets/work/cafe-cake.webp' },
+    { label: 'Website', title: 'A website that gets calls.', line: 'Fast sites with WhatsApp and call buttons.', slug: 'website-design', mock: 'Websites' },
+    { label: 'SEO & local search', title: 'Be found on Google and Maps.', line: 'Rank for the searches near you.', slug: 'seo-and-local-search', img: 'assets/work/hospital-post.webp' }
+  ];
+
+  // Real client work, hosted on this site so it plays instantly.
+  const clientReels = [
+    ['f2', 'retail', 'Store promotion'], ['r3', 'cafes', 'Café reel'], ['h2', 'healthcare', 'Doctor talk'], ['r4', 'cafes', 'Kitchen story'],
+    ['f1', 'retail', 'Brand showcase'], ['h3', 'healthcare', 'Patient story'], ['r6', 'cafes', 'Café walkthrough'], ['h1', 'healthcare', 'Eye care tips'],
+    ['r2', 'cafes', 'Food reel'], ['h4', 'healthcare', 'Health awareness'], ['r5', 'cafes', 'Drinks reel'], ['r1', 'cafes', 'Menu reel']
+  ].map(([f, category, title], i) => ({ id: 'cw-' + f, kind: 'reel', category, title, video: `assets/work/${f}.mp4`, poster: `assets/work/${f}.webp`, order: -100 + i, visible: true, featured: true, client: true }));
+  const clientPhotos = [
+    ['cafe-nachos', 'Cafés & restaurants'], ['footwear-boots', 'Retail & footwear'], ['cafe-coffee', 'Cafés & restaurants'], ['hospital-post', 'Hospitals'], ['cafe-cake', 'Cafés & restaurants'], ['footwear-sandals', 'Retail & footwear']
+  ].map(([f, label]) => ({ img: `assets/work/${f}.webp`, label }));
 
   /* ---------- Films ---------- */
   // reelCategory links each occasion to the reels shown on its page.
   const occasions = [
-    { name: 'Instant Reels', title: 'QUICK\nREELS.', work: 'Phone-shot reels, ready fast', reelCategory: 'featured', form: 'Instant Reel', icon: 'social' },
+    { name: 'Instant Reels', title: 'QUICK\nREELS.', work: 'Phone-shot reels, ready fast', reelCategory: 'instant', form: 'Instant Reel', icon: 'social' },
     { name: 'Weddings & Functions', title: 'ALL THE\nFEELS.', work: 'Weddings, engagements, haldi, sangeeth', reelCategory: 'weddings', form: 'Wedding / Engagement / Function', icon: 'rings' },
     { name: 'Birthdays & Parties', title: 'KEEP THE\nMOMENT.', work: 'Birthdays, house parties, family events', reelCategory: 'celebrations', form: 'Birthday / Party', icon: 'cake' },
     { name: 'Store Launches', title: 'OPEN\nBIG.', work: 'Opening day reels and photos', reelCategory: 'store', form: 'Store Launch', icon: 'store' },
@@ -191,6 +220,9 @@ window.SS_DATA = (function () {
    *           (checked 6 Nov 2026). It stays hidden until a video file is added.
    */
   const reelCategories = {
+    cafes: 'Cafés & restaurants',
+    retail: 'Retail & footwear',
+    healthcare: 'Hospitals & clinics',
     latest: 'Latest',
     featured: 'Featured',
     weddings: 'Weddings',
@@ -250,5 +282,5 @@ window.SS_DATA = (function () {
   // Films priority defaults; the Sheet's Settings tab overrides these.
   const settings = { superUrgentMaxDays: 2, priorityMaxDays: 5 };
 
-  return { slug, services, needs, whyUs, helpList, labWork, process, challenges, industries, startupStages, projects, occasions, shootIntro, packages, reelCategories, reels, weddingChapters, jobs, faqs, settings, testimonials, clients };
+  return { slug, categories, clientReels, clientPhotos, services, needs, whyUs, helpList, labWork, process, challenges, industries, startupStages, projects, occasions, shootIntro, packages, reelCategories, reels, weddingChapters, jobs, faqs, settings, testimonials, clients };
 })();

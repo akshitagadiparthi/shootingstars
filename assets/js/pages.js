@@ -47,6 +47,8 @@
     const areas = (C.AREAS || []).filter(Boolean);
     const where = C.LOCATION ? `${SS.icon('house')} Based in ${esc(C.LOCATION)}${areas.length ? ` · Serving ${areas.map(esc).join(', ')}` : ''}${C.TELUGU ? ' · We speak Telugu' : ''}` : (C.TELUGU ? 'We speak English and Telugu' : '');
     SS.$$('[data-where]').forEach((el) => { el.innerHTML = where; el.hidden = !where; });
+    const cities = (C.CITIES || []).filter(Boolean);
+    SS.$$('[data-cities]').forEach((el) => { el.innerHTML = cities.length ? `${SS.icon('house')} ${cities.map(esc).join(' · ')}` : ''; el.hidden = !cities.length; });
     SS.$$('[data-where-full]').forEach((el) => {
       if (!C.LOCATION) return;
       el.innerHTML = `<b>${esc(C.LOCATION)}</b>${C.ADDRESS ? `<br>${esc(C.ADDRESS)}` : ''}${areas.length ? `<br>We also work in ${areas.map(esc).join(', ')}.` : ''}${C.TELUGU ? '<br>మేము తెలుగులో మాట్లాడతాం · We speak Telugu.' : ''}`;
@@ -206,14 +208,30 @@
   /* ---------- pages ---------- */
   const pages = {
     home() {
-      homeCharacter();
-      helpGrid($('home-help'), D.helpList);
-      whyList($('home-why'));
+      // client logos, twice over so the strip loops without a gap
+      const logos = D.clients.map((c) => `<img src="${esc(c.logo)}" alt="${esc(c.name)}" loading="lazy" decoding="async">`).join('');
+      $('home-logos').innerHTML = logos + logos.replace(/alt="[^"]*"/g, 'alt="" aria-hidden="true"');
+      // the six categories
+      $('home-cats').innerHTML = D.categories.map((c, i) => `<a class="cat reveal" href="service.html?s=${c.slug}">
+        <div class="cat-media">${c.video ? `<video muted loop playsinline preload="none" poster="${esc(c.img)}" data-inview><source src="${esc(c.video)}" type="video/mp4"></video>` : c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async">` : SS.mock(c.mock)}</div>
+        <span class="cat-n">${String(i + 1).padStart(2, '0')}</span>
+        <span class="eyebrow">${esc(c.label)}</span>
+        <h3>${esc(c.title)}</h3>
+        <p>${esc(c.line)}</p>
+        <span class="link">Learn more ↗</span></a>`).join('');
+      const inview = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { const v = e.target; if (e.isIntersecting && !SS.reduce) v.play().catch(() => {}); else v.pause(); }), { threshold: 0.4 }) : null;
+      SS.$$('video[data-inview]').forEach((v) => inview && inview.observe(v));
+      $('home-photos').innerHTML = D.clientPhotos.map((p) => `<figure class="reveal"><img src="${esc(p.img)}" alt="${esc(p.label)} work by Shooting Stars" loading="lazy" decoding="async"><figcaption>${esc(p.label)}</figcaption></figure>`).join('');
       SS.content().then((c) => {
-        SS.renderReelRail($('home-rail'), c.reels, 6, true);
-        SS.renderHeroReel($('home-hero-reel'), c.reels);
-        wishDeck(SS.visibleReels(c.reels));
+        const work = SS.visibleReels(c.reels).filter((r) => r.client);
+        const cats = Array.from(new Set(work.map((r) => r.category)));
+        const f = $('home-work-filters');
+        f.innerHTML = `<button class="chip" type="button" data-c="all" aria-pressed="true">All</button>` + cats.map((k) => `<button class="chip" type="button" data-c="${k}" aria-pressed="false">${esc(D.reelCategories[k] || k)}</button>`).join('');
+        const draw = (k) => SS.renderReelRail($('home-work'), k === 'all' ? SS.mixReels(work) : work.filter((r) => r.category === k), 12);
+        f.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; SS.$$('[data-c]', f).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(b.dataset.c); });
+        draw('all');
       });
+      SS.reveal();
     },
     labs() {
       $('labs-needs').innerHTML = D.needs.map((n) => { const s = svcBy(n.service); return `<a class="need reveal" href="${s ? 'service.html?s=' + s.slug : 'proposal.html?need=' + encodeURIComponent(n.label)}">${esc(n.label)} <span class="arr">→</span></a>`; }).join('');
@@ -244,9 +262,9 @@
     work() {
       // the brief's six categories → reels (by category) or marketing concept projects
       const CATS = [
-        ['all', 'All'], ['marketing', 'Marketing & Branding', { projects: ['labs', 'both'] }], ['digital', 'Websites & Digital Campaigns', { projects: ['labs'] }],
+        ['all', 'All'], ['marketing', 'Marketing & Branding', { reels: ['cafes', 'retail', 'healthcare'], projects: ['labs', 'both'] }], ['digital', 'Websites & Digital Campaigns', { projects: ['labs'] }],
         ['commercial', 'Commercial Films', { reels: ['brand', 'automotive', 'movies', 'photography'] }], ['weddings', 'Weddings & Functions', { reels: ['weddings', 'celebrations'] }],
-        ['events', 'Events & Sports', { reels: ['sports', 'corporate', 'store'] }], ['reels', 'Reels & Social Content', { reels: ['featured', 'latest', 'store', 'brand'] }]
+        ['events', 'Events & Sports', { reels: ['sports', 'corporate', 'store'] }], ['reels', 'Reels & Social Content', { reels: ['cafes', 'retail', 'healthcare', 'featured', 'latest', 'store', 'brand'] }]
       ];
       const f0 = CATS.some(([k]) => k === SS.param('f')) ? SS.param('f') : 'all';
       $('work-filters').innerHTML = CATS.map(([k, v]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === f0}">${v}</button>`).join('');
@@ -335,7 +353,7 @@
       SS.$$('[data-contact-buttons]').forEach((el) => (el.dataset.wa = `Hi Shooting Stars, I am looking for ${o.name.toLowerCase()} photography and video.`));
       const weddings = o.slug === 'weddings-and-functions';
       SS.content().then((c) => {
-        const list = SS.visibleReels(c.reels).filter((r) => r.category === o.reelCategory || (o.reelCategory === 'brand' && r.category === 'automotive'));
+        const list = SS.visibleReels(c.reels).filter((r) => (o.reelCategory === 'instant' ? r.video : r.category === o.reelCategory) || (o.reelCategory === 'brand' && r.category === 'automotive'));
         if (list.length) SS.renderReelWall($('sh-reels'), list, { filters: false });
         else $('sh-reels-section').hidden = true;
         if (weddings) { $('sh-constellation-section').hidden = false; SS.renderConstellation($('sh-constellation'), c.reels); }
