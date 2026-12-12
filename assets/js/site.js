@@ -31,7 +31,12 @@
 
   /* ---------- header & footer ---------- */
   const page = document.body.dataset.page || '';
-  const MARKETING = D.categories.map((c) => [`service.html?s=${c.slug}`, c.label]).concat([['labs.html#services', 'All marketing services'], ['industries.html', 'Industries We Serve']]);
+  // every service, grouped under the six categories (nothing left out)
+  const svcLink = (n) => { const s = D.services.find((x) => x.name === n); return [`service.html?s=${s.slug}`, n]; };
+  const MARKETING = D.categories.map((c) => ({ group: c.label, items: c.services.map(svcLink) })).concat([{ group: 'More', items: [['industries.html', 'Industries We Serve'], ['labs.html#services', 'All marketing services']] }]);
+  const subLinks = (sub, cls) => sub.map((x) => x.group
+    ? `<div class="mgroup"><span class="mhead">${SS.esc(x.group)}</span>${x.items.map(([h, t]) => `<a ${cls} href="${h}">${SS.esc(t)}</a>`).join('')}</div>`
+    : `<a ${cls} href="${x[0]}">${SS.esc(x[1])}</a>`).join('');
   const FILMS = D.occasions.filter((o) => o.slug !== 'movie-promotions').map((o) => [`shoot.html?t=${o.slug}`, o.name]).concat([['films.html#packages', 'Packages & Pricing']]);
   const nav = [
     ['index.html', 'Home', ['home']],
@@ -62,7 +67,7 @@
       </a>
       <nav class="nav" aria-label="Main">
         ${nav.map(([h, t, ks, sub]) => sub
-          ? `<div class="has-menu"><a href="${h}"${ks.includes(page) ? ' aria-current="page"' : ''} aria-haspopup="true">${t} <span class="caret" aria-hidden="true">▾</span></a><div class="dropdown" role="menu">${sub.map(([sh, st]) => `<a role="menuitem" href="${sh}">${SS.esc(st)}</a>`).join('')}</div></div>`
+          ? `<div class="has-menu"><a href="${h}"${ks.includes(page) ? ' aria-current="page"' : ''} aria-haspopup="true">${t} <span class="caret" aria-hidden="true">▾</span></a><div class="dropdown${sub[0].group ? ' mega' : ''}" role="menu">${subLinks(sub, 'role="menuitem"')}</div></div>`
           : `<a href="${h}"${ks.includes(page) ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
       </nav>
       <div class="row">
@@ -119,7 +124,7 @@
     </div>
     <div class="row menu-cta"><a class="btn btn-primary" href="#strategy-call" data-strategy>Book a strategy call</a><a class="btn btn-ghost" href="enquiry.html">Book a shoot</a></div>
     ${nav.map(([h, t, , sub]) => sub
-      ? `<details class="menu-group"><summary class="big">${t}</summary><a class="sub" href="${h}">All ${t.toLowerCase()} →</a>${sub.map(([sh, st]) => `<a class="sub" href="${sh}">${SS.esc(st)}</a>`).join('')}</details>`
+      ? `<details class="menu-group"><summary class="big">${t}</summary><a class="sub" href="${h}">All ${t.toLowerCase()} →</a>${subLinks(sub, 'class="sub"')}</details>`
       : `<a class="big" href="${h}">${t}</a>`).join('')}
     <div class="row mt-m">${SS.contactButtons()}</div>`;
   document.body.append(menu);

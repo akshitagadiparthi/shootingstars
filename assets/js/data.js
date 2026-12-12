@@ -34,7 +34,7 @@ window.SS_DATA = (function () {
     { key: 'Print & Brochures', name: 'Brochures & Print Design', intro: 'Professional menus, brochures and promotional materials.',
       who: 'Restaurants, clinics, schools and shops that hand out printed material.', problem: 'Untidy print makes a business look careless.',
       includes: ['Menus and brochures', 'Flyers and posters', 'Hoardings and banners', 'Print-ready files'], output: 'Print-ready designs.' },
-    { key: 'Websites', name: 'SEO & Local Search', intro: 'Show up when nearby customers search on Google and Maps.',
+    { key: 'SEO', name: 'SEO & Local Search', intro: 'Show up when nearby customers search on Google and Maps.',
       who: 'Shops, clinics, cafés and services that customers search for nearby.', problem: 'If you are not in the top results, customers call someone else.',
       includes: ['Google Business Profile setup', 'Website SEO basics', 'Reviews and local listings', 'Monthly ranking report'], output: 'Better Google and Maps visibility, with a monthly report.' },
     { key: 'Growth Strategy', name: 'Business Marketing Plan', intro: 'Find the right marketing for your business and budget.',
@@ -121,6 +121,78 @@ window.SS_DATA = (function () {
    * clients:      { name: 'Client name', logo: 'assets/clients/name.svg' }  (with permission)
    */
   const testimonials = [];
+  /* ---------- Tailored detail pages ----------
+   * svcDetail: one entry per marketing service (by slug)
+   * occDetail: one entry per shoot occasion (by slug)
+   * indDetail: one entry per industry (by slug)
+   * media: img / video shown in the page's top section; work: client reel categories shown as examples
+   */
+  const svcDetail = {
+    'logo-and-branding': { cat: 'Brand strategy', media: { img: 'assets/work/cafe-cake.webp' }, work: ['cafes', 'retail'],
+      gets: ['A logo that works on a signboard and a phone screen', 'One look across shop, menu, social and packaging', 'A guide so every designer gets it right'],
+      steps: [['Discover', 'Your story, customers and competitors'], ['Explore', 'Two or three design directions'], ['Refine', 'One direction, polished with your feedback'], ['Hand over', 'All files and a simple brand guide']],
+      faq: [['Can you refresh my existing logo?', 'Yes. We can modernise it and keep what customers already recognise.'], ['Which files do I get?', 'Print and web files (PNG, SVG, PDF), plus colours and fonts.'], ['Can you design packaging and signboards too?', 'Yes. Tell us in your request.']] },
+    'social-media-management': { cat: 'Content creation', media: { img: 'assets/work/cafe-paneer.webp' }, work: ['cafes', 'healthcare', 'retail'],
+      gets: ['A page that looks active and cared for', 'Posts planned around your offers and festivals', 'A monthly report in simple words'],
+      steps: [['Plan', 'A monthly calendar for your approval'], ['Shoot', 'Photos and reels at your place'], ['Post', 'Captions, hashtags and posting on time'], ['Review', 'What worked, and what we change next month']],
+      faq: [['Which platforms do you manage?', 'Instagram and Facebook mainly. YouTube and LinkedIn on request.'], ['Do I need to send photos?', 'No. We can shoot at your place, or use what you have.'], ['Can I approve posts first?', 'Yes. You see the month’s plan before anything goes live.']] },
+    'website-design': { cat: 'Website', media: { mock: 'Websites' }, work: [],
+      gets: ['A site that opens fast on any phone', 'WhatsApp, call and enquiry buttons on every page', 'Pages Google can read and rank'],
+      steps: [['Map', 'The pages and what each must do'], ['Design', 'A look that matches your brand'], ['Build', 'Fast, phone-first, with your content'], ['Launch', 'Domain, Google setup and handover']],
+      faq: [['Do you write the content?', 'Yes. We can write it, or polish what you have.'], ['Can I update it myself?', 'Yes. We set it up so simple changes are easy, or we do them for you.'], ['Do you handle domain and hosting?', 'Yes. We can set both up in your name.']] },
+    'online-advertising': { cat: 'Performance', media: { img: 'assets/work/footwear-sandals.webp' }, work: ['retail', 'cafes'],
+      gets: ['Ads shown to people near you who are likely to buy', 'Every rupee tracked to calls, chats or visits', 'Weekly results you can understand'],
+      steps: [['Audit', 'Your offer, area and budget'], ['Create', 'Ad designs and short videos'], ['Launch', 'Targeting, tracking and budget split'], ['Improve', 'Weekly changes to cut waste']],
+      faq: [['What budget do I need?', 'It depends on your area and goal. We suggest a starting budget in your plan.'], ['Which platforms?', 'Google, Instagram and Facebook. We pick based on where your customers are.'], ['Is the ad budget included in your fee?', 'No. Ad spend is paid to the platform; our fee covers the work.']] },
+    'customer-enquiries-and-follow-ups': { cat: 'Performance', media: { img: 'assets/work/footwear-boots.webp' }, work: ['retail', 'healthcare'],
+      gets: ['Every enquiry answered quickly', 'One list of every lead and where it came from', 'Fewer customers lost after the first call'],
+      steps: [['Capture', 'Forms and WhatsApp set up to collect leads'], ['Respond', 'Quick calls and messages to each enquiry'], ['Track', 'A simple list (CRM) of every lead'], ['Report', 'A weekly view of enquiries and results']],
+      faq: [['Do you call customers for us?', 'Yes, if you want. Or we set it up so your team can.'], ['Which tools do you use?', 'Simple ones: WhatsApp Business, Google Sheets or a CRM if you have one.'], ['Will it work with my ads?', 'Yes. It works best together with online advertising.']] },
+    'photos-videos-and-reels': { cat: 'Video production', media: { video: 'assets/work/r4.mp4', img: 'assets/work/r4.webp' }, work: ['cafes', 'retail', 'healthcare'],
+      gets: ['Reels made to stop the scroll', 'Photos that make your product look its best', 'Content edited and ready to post'],
+      steps: [['Idea', 'Hooks and a shot list for your brand'], ['Shoot', 'On location, phone or cinema camera'], ['Edit', 'Cuts, captions, music and colour'], ['Deliver', 'Files sized for every platform']],
+      faq: [['Phone or professional camera?', 'Both. Phone for fast, everyday reels; cinema cameras for ads and films.'], ['Do you provide models?', 'We can arrange models and props on request.'], ['How fast is delivery?', 'We agree the timeline before the shoot.']] },
+    'start-selling-online': { cat: 'Website', media: { img: 'assets/work/footwear-boots.webp' }, work: ['retail'],
+      gets: ['Product photos that sell', 'Listings written to be found', 'A store or marketplace ready to take orders'],
+      steps: [['Choose', 'The right marketplace or your own store'], ['Shoot', 'Clean product photos and videos'], ['List', 'Titles, descriptions and prices'], ['Go live', 'Store setup, checks and launch']],
+      faq: [['Which marketplaces?', 'Amazon, Flipkart, Meesho, or your own online store.'], ['Can you shoot many products?', 'Yes. We plan the shoot so large catalogues are quick.'], ['Do you run ads for the store?', 'Yes, together with online advertising.']] },
+    'brochures-and-print-design': { cat: 'Content creation', media: { img: 'assets/work/hospital-post.webp' }, work: ['healthcare', 'cafes'],
+      gets: ['Print that looks as good as your work', 'Menus, brochures and banners in one style', 'Files ready for any printer'],
+      steps: [['Brief', 'What it is for and where it goes'], ['Design', 'Layout, images and copy'], ['Proof', 'Changes until you are happy'], ['Print-ready', 'Final files for your printer']],
+      faq: [['Do you print as well?', 'We can arrange printing, or send files to your printer.'], ['Can you write the text?', 'Yes, in English and Telugu.'], ['Hoardings and banners?', 'Yes, any size.']] },
+    'business-marketing-plan': { cat: 'Brand strategy', media: { img: 'assets/work/cafe-coffee.webp' }, work: [],
+      gets: ['Clarity on where to spend and where to stop', 'A plan sized to your budget', 'Monthly steps your team can follow'],
+      steps: [['Review', 'Your business, customers and competitors'], ['Choose', 'The channels that suit you'], ['Plan', 'A simple month-by-month plan'], ['Support', 'We can run it with you, or hand it over']],
+      faq: [['Is this only for big businesses?', 'No. Small and new businesses benefit the most.'], ['What do I get at the end?', 'A clear written plan with priorities and budget.'], ['Can you carry out the plan?', 'Yes. Every part of it is a service we offer.']] },
+    'seo-and-local-search': { cat: 'SEO & local search', media: { mock: 'SEO' }, work: ['healthcare', 'cafes'],
+      gets: ['Your business on Google Maps with the right details', 'More calls from “near me” searches', 'A monthly view of where you rank'],
+      steps: [['Check', 'Where you appear today, and competitors'], ['Fix', 'Google Business Profile, listings and site basics'], ['Grow', 'Reviews, posts and local pages'], ['Report', 'Rankings and calls, every month']],
+      faq: [['How long until results?', 'Local changes often show within weeks; steady growth takes a few months.'], ['Do I need a website?', 'It helps a lot. We can build one if you need it.'], ['Can you get us more reviews?', 'We set up simple ways to ask happy customers. We never post fake reviews.']] }
+  };
+
+  const occDetail = {
+    'instant-reels': { media: { video: 'assets/work/r6.mp4', img: 'assets/work/r6.webp' }, cover: ['Reels shot on the latest phones', 'Same-day or next-day edits', 'Trending formats and music', 'Vertical, ready for Instagram'], gets: ['Fast turnaround', 'Affordable, from ₹1,699 + GST', 'Content you can post right away'] },
+    'weddings-and-functions': { cover: ['Engagement, haldi, mehendi, sangeeth, wedding', 'Candid and traditional photos', 'Cinematic film and highlight reels', 'Drone on request'], gets: ['Every ceremony covered', 'A film you will rewatch', 'Reels to share the same week'] },
+    'birthdays-and-parties': { cover: ['Birthdays and house parties', 'Family photos and candids', 'Short reels of the best moments', 'Decor and cake details'], gets: ['Stress-free coverage', 'Photos for the family album', 'Reels for social media'] },
+    'store-launches': { media: { video: 'assets/work/f2-loop.mp4', img: 'assets/work/f2.webp' }, cover: ['Ribbon cutting and guests', 'Store walkthrough', 'Offer and product highlights', 'Launch-day reels'], gets: ['Buzz on opening day', 'Content for ads after launch', 'Photos of the team and space'] },
+    'commercial-and-brand-shoots': { media: { video: 'assets/work/f1.mp4', img: 'assets/work/f1.webp' }, cover: ['Brand films and ads', 'Model and lifestyle shoots', 'Scripts and storyboards', 'Cinema cameras and lighting'], gets: ['A film that sells the brand', 'Cut-downs for every platform', 'Stills from the same shoot'] },
+    'product-photography': { media: { img: 'assets/work/footwear-sandals.webp' }, cover: ['White-background catalogue photos', 'Lifestyle and styled shots', 'Short product videos', 'Marketplace-ready sizes'], gets: ['Products that look their best', 'Photos ready for listings', 'One look across the catalogue'] },
+    'corporate-events': { cover: ['Conferences and seminars', 'Launches and award nights', 'Speaker and stage coverage', 'Same-day highlight reel'], gets: ['A record of the day', 'Content for LinkedIn and press', 'Highlights to share fast'] },
+    'sports-coverage': { cover: ['Cricket, pickleball and leagues', 'Match highlights and player reels', 'Action photos', 'Live-day social content'], gets: ['Every key moment', 'Reels for teams and sponsors', 'Photos for players'] },
+    'real-estate': { cover: ['Property walkthrough videos', 'Interior and exterior photos', 'Drone views on request', 'Reels for listings'], gets: ['Listings that stand out', 'Fewer wasted site visits', 'Content for ads'] },
+    'movie-promotions': { cover: ['Promo reels and teasers', 'Event and press-meet coverage', 'Behind-the-scenes content', 'Fast edits for release week'], gets: ['Buzz before release', 'Content for every platform', 'Quick turnaround'] }
+  };
+
+  const indDetail = {
+    'hospitals-and-clinics': { media: { video: 'assets/work/h2.mp4', img: 'assets/work/h2.webp' }, work: ['healthcare'], challenges: ['Patients search on Google before they call', 'Trust matters more than offers', 'Health content must stay accurate and within the rules'] },
+    'retail-stores-and-brands': { media: { video: 'assets/work/f2-loop.mp4', img: 'assets/work/f2.webp' }, work: ['retail'], challenges: ['Footfall depends on being seen nearby', 'Offers need to reach people fast', 'Online shoppers compare before visiting'] },
+    'hotels-restaurants-and-cafes': { media: { video: 'assets/work/r3.mp4', img: 'assets/work/r3.webp' }, work: ['cafes'], challenges: ['People choose with their eyes first', 'New places open every week', 'Reviews and Maps decide where people go'] },
+    'schools-and-colleges': { media: {}, work: [], challenges: ['Admissions come in a short season', 'Parents compare many options', 'Results and facilities must be shown clearly'] },
+    'factories-and-industrial-businesses': { media: {}, work: [], challenges: ['Big buyers check you online first', 'Old photos make strong businesses look small', 'Complex products need simple explanations'] },
+    'online-stores-and-brands': { media: { img: 'assets/work/footwear-boots.webp' }, work: ['retail'], challenges: ['Buyers scroll past weak photos', 'Listings must be found in search', 'Ads costs rise without good creative'] },
+    'new-businesses-and-startups': { media: {}, work: [], challenges: ['You get one chance at a first impression', 'Budgets are tight', 'Too many choices on where to start'] }
+  };
+
   // Client logos (shared by the client with permission to show)
   const clients = [
     ['Rapport', 'rapport'], ['Kava Café', 'kava-cafe'], ['Bread Box', 'bread-box'], ['Asram Hospitals', 'asram'], ['Sandhya Eye Hospitals', 'sandhya-eye-hospitals'],
@@ -130,12 +202,12 @@ window.SS_DATA = (function () {
 
   // The six things we do (home page). slug = the service page each one opens.
   const categories = [
-    { label: 'Performance', title: 'Ads that bring customers.', line: 'Google, Instagram and Facebook ads, tracked to every enquiry.', slug: 'online-advertising', img: 'assets/work/footwear-sandals.webp' },
-    { label: 'Video production', title: 'Reels people stop for.', line: 'Shoots, edits and reels for your brand.', slug: 'photos-videos-and-reels', video: 'assets/work/r6.mp4', img: 'assets/work/r6.webp' },
-    { label: 'Content creation', title: 'Posts that look the part.', line: 'Monthly content and posting, done for you.', slug: 'social-media-management', img: 'assets/work/cafe-paneer.webp' },
-    { label: 'Brand strategy', title: 'A brand people remember.', line: 'Logo, look and message that fit together.', slug: 'logo-and-branding', img: 'assets/work/cafe-cake.webp' },
-    { label: 'Website', title: 'A website that gets calls.', line: 'Fast sites with WhatsApp and call buttons.', slug: 'website-design', mock: 'Websites' },
-    { label: 'SEO & local search', title: 'Be found on Google and Maps.', line: 'Rank for the searches near you.', slug: 'seo-and-local-search', img: 'assets/work/hospital-post.webp' }
+    { label: 'Performance', services: ['Online Advertising', 'Customer Enquiries & Follow-ups'], title: 'Ads that bring customers.', line: 'Google, Instagram and Facebook ads, tracked to every enquiry.', slug: 'online-advertising', img: 'assets/work/footwear-sandals.webp' },
+    { label: 'Video production', services: ['Photos, Videos & Reels'], title: 'Reels people stop for.', line: 'Shoots, edits and reels for your brand.', slug: 'photos-videos-and-reels', video: 'assets/work/r6.mp4', img: 'assets/work/r6.webp' },
+    { label: 'Content creation', services: ['Social Media Management', 'Brochures & Print Design'], title: 'Posts that look the part.', line: 'Monthly content and posting, done for you.', slug: 'social-media-management', img: 'assets/work/cafe-paneer.webp' },
+    { label: 'Brand strategy', services: ['Logo & Branding', 'Business Marketing Plan'], title: 'A brand people remember.', line: 'Logo, look and message that fit together.', slug: 'logo-and-branding', img: 'assets/work/cafe-cake.webp' },
+    { label: 'Website', services: ['Website Design', 'Start Selling Online'], title: 'A website that gets calls.', line: 'Fast sites with WhatsApp and call buttons.', slug: 'website-design', mock: 'Websites' },
+    { label: 'SEO & local search', services: ['SEO & Local Search'], title: 'Be found on Google and Maps.', line: 'Rank for the searches near you.', slug: 'seo-and-local-search', mock: 'SEO' }
   ];
 
   // Real client work, hosted on this site so it plays instantly.
@@ -282,5 +354,5 @@ window.SS_DATA = (function () {
   // Films priority defaults; the Sheet's Settings tab overrides these.
   const settings = { superUrgentMaxDays: 2, priorityMaxDays: 5 };
 
-  return { slug, categories, clientReels, clientPhotos, services, needs, whyUs, helpList, labWork, process, challenges, industries, startupStages, projects, occasions, shootIntro, packages, reelCategories, reels, weddingChapters, jobs, faqs, settings, testimonials, clients };
+  return { slug, svcDetail, occDetail, indDetail, categories, clientReels, clientPhotos, services, needs, whyUs, helpList, labWork, process, challenges, industries, startupStages, projects, occasions, shootIntro, packages, reelCategories, reels, weddingChapters, jobs, faqs, settings, testimonials, clients };
 })();

@@ -61,6 +61,28 @@
     }
   }
 
+  /* ---------- item pages: their own picture/video, numbered points, client work ---------- */
+  function detailMedia(el, m, fallback) {
+    if (!el) return;
+    m = m || {};
+    el.innerHTML = m.video ? `<video muted loop playsinline autoplay preload="metadata" poster="${esc(m.img || '')}" aria-hidden="true"><source src="${esc(m.video)}" type="video/mp4"></video>`
+      : m.img ? `<img src="${esc(m.img)}" alt="" decoding="async" fetchpriority="high">`
+      : m.mock ? SS.mock(m.mock) : (fallback || '');
+    el.classList.toggle('portrait', !!m.video);
+    const v = el.querySelector('video'); if (v && SS.reduce) v.removeAttribute('autoplay');
+  }
+  const numbered = (el, list) => { el.innerHTML = list.map((t, i) => `<li class="reveal"><span>${String(i + 1).padStart(2, '0')}</span><b>${esc(t)}</b></li>`).join(''); };
+  function clientWork(key, cats) {
+    const sec = $(key + '-work-section');
+    if (!sec || !cats || !cats.length) return;
+    SS.content().then((c) => {
+      const list = SS.visibleReels(c.reels).filter((r) => r.client && cats.includes(r.category));
+      if (!list.length) return;
+      sec.hidden = false;
+      SS.renderReelRail($(key + '-work'), SS.mixReels(list), 8);
+    });
+  }
+
   /* ---------- Films packages ---------- */
   function packagesBlock(root, packages) {
     let mode = SS.param('mode') === 'professional' ? 'professional' : 'instant';
@@ -208,19 +230,31 @@
   /* ---------- pages ---------- */
   const pages = {
     home() {
-      // client logos, twice over so the strip loops without a gap
-      const logos = D.clients.map((c) => `<img src="${esc(c.logo)}" alt="${esc(c.name)}" loading="lazy" decoding="async">`).join('');
-      $('home-logos').innerHTML = logos + logos.replace(/alt="[^"]*"/g, 'alt="" aria-hidden="true"');
-      // the six categories
-      $('home-cats').innerHTML = D.categories.map((c, i) => `<a class="cat reveal" href="service.html?s=${c.slug}">
-        <div class="cat-media">${c.video ? `<video muted loop playsinline preload="none" poster="${esc(c.img)}" data-inview><source src="${esc(c.video)}" type="video/mp4"></video>` : c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async">` : SS.mock(c.mock)}</div>
-        <span class="cat-n">${String(i + 1).padStart(2, '0')}</span>
-        <span class="eyebrow">${esc(c.label)}</span>
-        <h3>${esc(c.title)}</h3>
-        <p>${esc(c.line)}</p>
-        <span class="link">Learn more ↗</span></a>`).join('');
-      const inview = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { const v = e.target; if (e.isIntersecting && !SS.reduce) v.play().catch(() => {}); else v.pause(); }), { threshold: 0.4 }) : null;
-      SS.$$('video[data-inview]').forEach((v) => inview && inview.observe(v));
+      $('home-logos').innerHTML = D.clients.map((c) => `<img src="${esc(c.logo)}" alt="${esc(c.name)}" loading="lazy" decoding="async">`).join('');
+      // hero: the word after "We grow" changes; tapping the sky sends a shooting star
+      const rot = $('hero-rot'), words = ['brands.', 'cafés.', 'clinics.', 'stores.', 'startups.'];
+      let wi = 0;
+      if (rot && !SS.reduce) setInterval(() => {
+        wi = (wi + 1) % words.length;
+        const n = document.createElement('span'); n.textContent = words[wi]; n.className = 'in';
+        const old = rot.firstElementChild; old.className = 'out'; rot.append(n); setTimeout(() => old.remove(), 600);
+      }, 2400);
+      const sky = $('hero-sky');
+      const wish = (x, y) => SS.flyStar && SS.flyStar(x, y, () => SS.toast && SS.toast('Wish sent ✦'), { n: 40, dur: 700 });
+      sky.addEventListener('click', (e) => { if (e.target.closest('a, button:not(#hero-wish)')) return; if (e.target.closest('#hero-wish')) { const r = e.target.getBoundingClientRect(); wish(r.left + r.width / 2, r.top); } else wish(e.clientX, e.clientY); });
+      // what we do: six groups, each with every service inside it
+      const cats = $('home-cats');
+      const svc = (n) => D.services.find((x) => x.name === n);
+      const media = (c) => c.video ? `<video muted loop playsinline preload="none" poster="${esc(c.img)}"><source src="${esc(c.video)}" type="video/mp4"></video>` : c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async">` : SS.mock(c.mock);
+      cats.innerHTML = `<div class="ex-list" role="tablist" aria-label="What we do">${D.categories.map((c, i) => `<button class="ex-tab" type="button" role="tab" id="ex-t${i}" aria-controls="ex-p${i}" aria-selected="${i === 0}" data-i="${i}"><span class="ex-n">${String(i + 1).padStart(2, '0')}</span><span class="ex-l">${esc(c.label)}</span><span class="ex-t">${esc(c.title)}</span><span class="ex-arr" aria-hidden="true">→</span></button>
+        <div class="ex-panel" role="tabpanel" id="ex-p${i}" aria-labelledby="ex-t${i}"${i ? ' hidden' : ''}><div class="ex-media">${media(c)}</div><div class="ex-body"><p class="lead">${esc(c.line)}</p><div class="ex-svcs">${c.services.map((n) => { const s = svc(n); return `<a class="ex-svc" href="service.html?s=${s.slug}">${esc(n)} <span>↗</span></a>`; }).join('')}</div></div></div>`).join('')}</div>`;
+      const pick = (i) => {
+        SS.$$('.ex-tab', cats).forEach((t) => t.setAttribute('aria-selected', String(+t.dataset.i === i)));
+        SS.$$('.ex-panel', cats).forEach((p, k) => { p.hidden = k !== i; const v = p.querySelector('video'); if (v) { if (k === i && !SS.reduce) v.play().catch(() => {}); else v.pause(); } });
+      };
+      cats.addEventListener('click', (e) => { const t = e.target.closest('.ex-tab'); if (t) pick(+t.dataset.i); });
+      if (matchMedia('(hover: hover)').matches) cats.addEventListener('mouseover', (e) => { const t = e.target.closest('.ex-tab'); if (t) pick(+t.dataset.i); });
+      $('home-help').innerHTML = D.industries.map((i) => `<a class="ex-svc" href="industry.html?i=${i.slug}">${esc(i.name)} <span>↗</span></a>`).join('');
       $('home-photos').innerHTML = D.clientPhotos.map((p) => `<figure class="reveal"><img src="${esc(p.img)}" alt="${esc(p.label)} work by Shooting Stars" loading="lazy" decoding="async"><figcaption>${esc(p.label)}</figcaption></figure>`).join('');
       SS.content().then((c) => {
         const work = SS.visibleReels(c.reels).filter((r) => r.client);
@@ -288,32 +322,45 @@
     },
     service() {
       const s = D.services.find((x) => x.slug === SS.param('s')) || D.services[0];
+      const d = D.svcDetail[s.slug] || {};
       setTitle(s.name, s.intro + ' ' + s.output + ' Shooting Stars Marketing Labs.', 's', s.slug);
       $('svc-crumb').textContent = s.name;
+      $('svc-eyebrow').innerHTML = `${SS.star} ${esc((d.cat || 'Marketing').toUpperCase())} · MARKETING LABS`;
       $('svc-title').textContent = s.name;
       $('svc-intro').textContent = s.intro;
-      $('svc-who').textContent = s.who;
-      $('svc-problem').textContent = s.problem;
+      detailMedia($('svc-media'), d.media, SS.mock(s.key));
+      numbered($('svc-gets'), d.gets || [s.output]);
       $('svc-includes').innerHTML = s.includes.map((x) => `<li>${esc(x)}</li>`).join('');
+      $('svc-output').textContent = 'You get: ' + s.output;
+      $('svc-steps').innerHTML = (d.steps || D.process).map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('');
+      $('svc-problem').textContent = s.problem;
+      $('svc-who').textContent = s.who;
+      const call = $('svc-call'); if (call) call.dataset.strategy = (d.cat || '').toLowerCase().includes('perform') ? 'ads' : (d.cat || '').toLowerCase().includes('video') || (d.cat || '').toLowerCase().includes('content') ? 'video' : (d.cat || '').toLowerCase().includes('brand') ? 'brand' : (d.cat || '').toLowerCase().includes('website') ? 'website' : (d.cat || '').toLowerCase().includes('seo') ? 'seo' : '';
       SS.$$('[data-svc-link]').forEach((a) => (a.href = 'proposal.html?service=' + encodeURIComponent(s.name)));
       const wa = $$1('[data-svc-wa]');
-      if (wa && C.WHATSAPP) wa.outerHTML = `<a class="btn btn-ghost" href="${SS.whatsapp(`Hi Shooting Stars, I would like to know more about ${s.name}.`)}" target="_blank" rel="noopener">Ask on WhatsApp</a>`;
-      faqList($('svc-faq'), [
-        ['How much does it cost?', 'It depends on the work. After a free call we send a clear quote. No hidden charges.'],
-        ['How long does it take?', 'We agree the timeline with you before we start.'],
-        ['Can I add other services?', 'Yes. Tell us everything you need in one request.']
-      ]);
-      servicesGrid($('svc-more'), D.services.filter((x) => x !== s).slice(0, 6));
+      if (wa && C.WHATSAPP) wa.outerHTML = `<a class="btn btn-ghost btn-lg" href="${SS.whatsapp(`Hi Shooting Stars, I would like to know more about ${s.name}.`)}" target="_blank" rel="noopener">Ask on WhatsApp</a>`;
+      faqList($('svc-faq'), (d.faq || []).concat([['How much does it cost?', 'It depends on the work. After we talk, we send a clear quote. No hidden charges.']]));
+      clientWork('svc', d.work);
+      const cat = D.categories.find((c) => c.label === d.cat);
+      const same = cat ? D.services.filter((x) => x !== s && cat.services.includes(x.name)) : [];
+      const more = same.concat(D.services.filter((x) => x !== s && !same.includes(x))).slice(0, 6);
+      $('svc-more-title').textContent = same.length ? `More in ${cat.label}, and other services` : 'More services';
+      servicesGrid($('svc-more'), more);
     },
     industries() {
       $('ind-grid').innerHTML = D.industries.map((i) => `<a class="card card-link reveal help" href="industry.html?i=${i.slug}">${SS.icon(i.icon)}<h3>${esc(i.name)} <span class="arr">↗</span></h3><p>${esc(i.intro)}</p><div class="tags">${i.svcs.map((n) => `<span class="tag">${esc(n)}</span>`).join('')}</div></a>`).join('');
     },
     industry() {
       const i = D.industries.find((x) => x.slug === SS.param('i')) || D.industries[D.industries.length - 1];
+      const d = D.indDetail[i.slug] || {};
       setTitle(i.name + ' marketing', i.intro + ' ' + i.svcs.join(', ') + ' for ' + i.name.toLowerCase() + '.', 'i', i.slug);
       $('ind-crumb').textContent = i.name;
+      $('ind-eyebrow').innerHTML = `${SS.star} INDUSTRY · MARKETING LABS`;
       $('ind-title').textContent = i.name;
       $('ind-intro').textContent = i.intro;
+      detailMedia($('ind-media'), d.media, SS.ill(i.icon, i.name));
+      numbered($('ind-challenges'), d.challenges || []);
+      clientWork('ind', d.work);
       SS.$$('[data-ind-link]').forEach((a) => (a.href = 'proposal.html?industry=' + encodeURIComponent(i.name)));
       servicesGrid($('ind-services'), i.svcs.map(svcBy).filter(Boolean));
       $('ind-note').hidden = i.slug !== 'hospitals-and-clinics';
@@ -344,9 +391,15 @@
     shoot() {
       const o = D.occasions.find((x) => x.slug === SS.param('t')) || D.occasions[0];
       setTitle(o.name, o.work + '. Phone reels or cinema-camera production by Shooting Stars Films.', 't', o.slug);
+      const d = D.occDetail[o.slug] || {};
       $('sh-crumb').textContent = o.name;
+      $('sh-eyebrow').innerHTML = `${SS.star} SHOOTING STARS FILMS · ${esc(o.title.replace(/\n/g, ' '))}`;
       $('sh-title').textContent = o.name;
       $('sh-intro').textContent = D.shootIntro[o.slug] || o.work + '.';
+      detailMedia($('sh-media'), d.media, SS.ill(o.icon, o.name));
+      $('sh-cover').innerHTML = (d.cover || []).map((x) => `<li>${esc(x)}</li>`).join('');
+      $('sh-gets').innerHTML = (d.gets || []).map((x) => `<li>${esc(x)}</li>`).join('');
+      if (o.slug === 'instant-reels') { $('sh-price').hidden = false; $('sh-price').innerHTML = `${SS.star} From <b>₹1,699</b> + GST`; }
       SS.$$('[data-sh-link]').forEach((a) => (a.href = 'enquiry.html?type=' + encodeURIComponent(o.form)));
       const wa = $$1('[data-sh-wa]');
       if (wa && C.WHATSAPP) wa.outerHTML = `<a class="btn btn-ghost" href="${SS.whatsapp(`Hi Shooting Stars, I am looking for ${o.name.toLowerCase()} photography and video. Can you share availability and price?`)}" target="_blank" rel="noopener">Ask on WhatsApp</a>`;
