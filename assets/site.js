@@ -48,11 +48,41 @@
     applyF('all');
   }
 
-  /* forms (not connected to a backend yet) */
+  /* forms: send to /api/enquiry (change 10, 23 Dec) */
   document.querySelectorAll('form.js-form').forEach(function(f){
-    var m=f.querySelector('.form-msg');
+    var m=f.querySelector('.form-msg'),btn=f.querySelector('button[type=submit]');
     f.addEventListener('submit',function(e){e.preventDefault();
-      if(!f.checkValidity()){m.textContent=f.dataset.err||'Please fill in the required fields and tick the box.';return}
-      m.textContent=f.dataset.ok||"Thanks! We'll be in touch soon.";f.reset()});
+      if(!f.checkValidity()){m.textContent=f.dataset.err||'Please fill in the fields marked * and tick the box.';var bad=f.querySelector(':invalid');if(bad)bad.focus();return}
+      var data={kind:f.dataset.kind||'Enquiry',page:location.pathname};
+      f.querySelectorAll('input[name],textarea[name]').forEach(function(i){if(i.type!=='checkbox')data[i.name]=i.value});
+      btn.disabled=true;btn.setAttribute('aria-busy','true');m.textContent='Sending…';
+      fetch('/api/enquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+        .then(function(r){return r.json().catch(function(){return {ok:false}}).then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||r.status);})})
+        .then(function(){m.textContent=f.dataset.ok||"Thanks! We'll call or WhatsApp you within one working day.";f.reset()})
+        .catch(function(){m.innerHTML='That didn’t go through. Please try again in a minute, or message us on <a class="lnk" href="https://www.instagram.com/shootingstars_marketinglabs/">Instagram</a>.'})
+        .finally(function(){btn.disabled=false;btn.removeAttribute('aria-busy')});
+    });
   });
+})();
+
+/* change 7 (23 Dec): rotating work tiles. One shown tile at a time flips to a project from the pool. */
+(function(){
+  var grid=document.getElementById('workGrid');
+  if(!grid||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var paused=false,onScreen=false,i=0;
+  grid.addEventListener('mouseenter',function(){paused=true});grid.addEventListener('mouseleave',function(){paused=false});
+  grid.addEventListener('focusin',function(){paused=true});grid.addEventListener('focusout',function(){paused=false});
+  new IntersectionObserver(function(es){onScreen=es[0].isIntersecting}).observe(grid);
+  function swap(a,b){var t=a.innerHTML;a.innerHTML=b.innerHTML;b.innerHTML=t;
+    ['href','data-ind'].forEach(function(k){var x=a.getAttribute(k);a.setAttribute(k,b.getAttribute(k));b.setAttribute(k,x)})}
+  setInterval(function(){
+    if(paused||!onScreen||document.hidden)return;
+    if(grid.querySelector('.wk[data-feat][hidden]'))return;           // a filter other than "All" is on
+    var shown=[].slice.call(grid.querySelectorAll('.wk[data-feat]')),pool=[].slice.call(grid.querySelectorAll('.wk:not([data-feat])'));
+    if(!pool.length||!shown.length)return;
+    var a=shown[i++%shown.length],b=pool[Math.floor(Math.random()*pool.length)];
+    a.classList.add('wk-out');
+    setTimeout(function(){swap(a,b);a.classList.remove('wk-out');a.classList.add('wk-in');
+      requestAnimationFrame(function(){requestAnimationFrame(function(){a.classList.remove('wk-in')})})},340);
+  },3400);
 })();

@@ -10,18 +10,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
-<style>.hA{position:relative;min-height:100vh;min-height:100svh;background:#030826;color:#fff;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;padding:130px 0 clamp(70px,11vh,120px);cursor:crosshair;-webkit-tap-highlight-color:transparent}
+<style>.hA{position:relative;min-height:100vh;min-height:100svh;background:#070B22;color:#fff;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;padding:130px 0 clamp(70px,11vh,120px);cursor:crosshair;-webkit-tap-highlight-color:transparent}
 .hA.painting{user-select:none;-webkit-user-select:none;cursor:none}
 .hA-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;z-index:-4;transition:filter .8s var(--ease)}
 .hA.exposing .hA-img{filter:brightness(.5) saturate(.7)}
 .hA-shade{position:absolute;inset:0;z-index:-3;pointer-events:none;background:
-  linear-gradient(0deg,rgba(3,7,34,.96) 0%,rgba(3,7,34,.5) 32%,transparent 62%),
-  linear-gradient(90deg,rgba(3,7,34,.62) 0%,transparent 55%),
-  radial-gradient(70% 50% at 60% 115%,rgba(31,61,255,.55),transparent 70%)}
+  linear-gradient(0deg,rgba(7,10,30,.96) 0%,rgba(7,10,30,.5) 32%,transparent 62%),
+  linear-gradient(90deg,rgba(7,10,30,.62) 0%,transparent 55%),
+  radial-gradient(70% 50% at 60% 115%,rgba(73,88,188,.55),transparent 70%)}
 #lp{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
 .hA-flash{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;mix-blend-mode:screen;
-  background:radial-gradient(circle at var(--fx,70%) var(--fy,50%),#fff 0,rgba(225,233,255,.9) 8%,rgba(120,155,255,.5) 26%,rgba(50,95,255,.16) 52%,transparent 75%),rgba(255,255,255,.22)}
-.hA-burst{position:absolute;z-index:6;width:220px;height:220px;margin:-110px 0 0 -110px;pointer-events:none;color:#fff;opacity:0;filter:drop-shadow(0 0 18px #fff) drop-shadow(0 0 40px rgba(70,120,255,.95))}
+  background:radial-gradient(circle at var(--fx,70%) var(--fy,50%),#fff 0,rgba(230,234,246,.9) 8%,rgba(145,163,214,.5) 26%,rgba(88,111,193,.16) 52%,transparent 75%),rgba(255,255,255,.22)}
+.hA-burst{position:absolute;z-index:6;width:220px;height:220px;margin:-110px 0 0 -110px;pointer-events:none;color:#fff;opacity:0;filter:drop-shadow(0 0 18px #fff) drop-shadow(0 0 40px rgba(105,130,199,.95))}
 .hA-burst svg{width:100%;height:100%}
 /* HUD */
 .hA-hud{position:absolute;left:28px;right:28px;top:92px;display:flex;justify-content:space-between;align-items:center;z-index:4;font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:rgba(255,255,255,.85);pointer-events:none}
@@ -42,11 +42,11 @@
 .hA-hint i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--grad);box-shadow:0 0 18px var(--glow);animation:hApulse 1.8s ease-in-out infinite}
 .hA-hint i svg{width:11px;height:11px;color:#fff}
 .hA-hint .m{display:none}
-@keyframes hApulse{50%{box-shadow:0 0 0 8px rgba(47,91,255,0),0 0 28px var(--glow)}}
+@keyframes hApulse{50%{box-shadow:0 0 0 8px rgba(86,108,192,0),0 0 28px var(--glow)}}
 .hA.used .hA-hint{opacity:0;transform:translateY(-8px);pointer-events:none}
 .hA .eyebrow{color:rgba(255,255,255,.8);margin-bottom:18px;display:flex}
 .hA h1{font-size:clamp(58px,9.2vw,148px);letter-spacing:-.055em;line-height:.92}
-.hA-serif{display:block;font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(44px,6.4vw,100px);letter-spacing:-.02em;line-height:1;margin:.08em 0 0;background:linear-gradient(90deg,#C2D3FF 0%,#5C86FF 45%,#3D63FF 70%,#8FB2FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.1em}
+.hA-serif{display:block;font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(44px,6.4vw,100px);letter-spacing:-.02em;line-height:1;margin:.08em 0 0;background:linear-gradient(90deg,#CDD6ED 0%,#7A90CE 45%,#6175C5 70%,#A4B6DD 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.1em}
 .hA-row{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-top:30px;flex-wrap:wrap}
 .hA-sub{margin:0;max-width:440px;color:rgba(255,255,255,.72);font-size:clamp(16px,1.3vw,18px)}
 .hA-sub b{color:#fff;font-weight:600}
@@ -59,11 +59,11 @@
 .hA-review span{display:block;margin-top:7px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#fff;text-align:center}
 .hA-review b{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;border-radius:12px;background:var(--grad);font-size:12px;display:grid;place-items:center;padding:0 6px;font-family:var(--mono)}
 .hA-fly{position:fixed;z-index:95;pointer-events:none;border-radius:6px;object-fit:cover;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.hA-toast{position:absolute;left:50%;top:150px;z-index:7;transform:translate(-50%,-14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 20px;border-radius:999px;background:rgba(12,13,28,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);font-size:14.5px;font-weight:600;white-space:nowrap;transition:opacity .4s,transform .5s var(--ease)}
+.hA-toast{position:absolute;left:50%;top:150px;z-index:7;transform:translate(-50%,-14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 20px;border-radius:999px;background:rgba(14,15,26,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);font-size:14.5px;font-weight:600;white-space:nowrap;transition:opacity .4s,transform .5s var(--ease)}
 .hA-toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .hA-toast a{height:36px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;background:var(--grad);font-size:13.5px}
 /* lightbox */
-.hA-lb{position:fixed;inset:0;z-index:120;background:rgba(5,6,14,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:24px;color:#fff}
+.hA-lb{position:fixed;inset:0;z-index:120;background:rgba(6,7,13,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:24px;color:#fff}
 .hA-lb.on{display:flex}
 .hA-lb-in{width:min(860px,100%);max-height:100%;overflow:auto}
 .hA-lb h3{font-size:clamp(26px,3vw,38px);margin:0 0 6px}
@@ -78,7 +78,7 @@
 @media (max-width:760px){
   .hA{padding:110px 0 92px}
   .hA-img{object-position:71% center}
-  .hA-shade{background:linear-gradient(0deg,rgba(3,7,34,.97) 0%,rgba(3,7,34,.72) 38%,rgba(3,7,34,.08) 68%,rgba(3,7,34,.22) 100%)}
+  .hA-shade{background:linear-gradient(0deg,rgba(7,10,30,.97) 0%,rgba(7,10,30,.72) 38%,rgba(7,10,30,.08) 68%,rgba(7,10,30,.22) 100%)}
   .hA-hud{top:80px;left:22px;right:22px;font-size:10.5px}.hA-hud .hide-m{display:none}
   .hA-c.tl,.hA-c.tr{top:70px}
   .hA-c{width:22px;height:22px}
@@ -116,7 +116,7 @@
   <div class="head-bar">
     <a href="index.html" class="brand" aria-label="Shooting Stars Media, home"><svg class="spark"><use href="#spark"/></svg><span class="silver" data-silver="assets/logo_silver.png"><img src="assets/wordmark.png" alt="Shooting Stars" width="85" height="30"></span><small>MEDIA</small></a>
     <nav class="nav" aria-label="Main">
-      <div class="dd"><button type="button" aria-haspopup="true">Services <svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><div class="dd-menu"><a href="ads-strategy.html"><img src="assets/w_rapport.jpg" alt=""><span><span class="n">01</span>Ads &amp; strategy<small>Meta &amp; Google ads, offers, plans</small></span></a><a href="photography-films.html"><img src="assets/w_bridal.jpg" alt=""><span><span class="n">02</span>Photography &amp; films<small>Weddings, functions, portraits</small></span></a><a href="video-reels.html"><img src="assets/w_chef.jpg" alt=""><span><span class="n">03</span>Video &amp; reels<small>Reels, brand films, doctor videos</small></span></a><a href="branding-social.html"><img src="assets/w_ig_calendar.jpg" alt=""><span><span class="n">04</span>Branding &amp; social<small>Branding, design, content calendar</small></span></a><a href="events-launches.html"><img src="assets/w_shreyas.jpg" alt=""><span><span class="n">05</span>Events &amp; launches<small>Movie promotions, store launches, events</small></span></a><a href="websites-seo.html"><img src="assets/w_pna_desk.jpg" alt=""><span><span class="n">06</span>Websites &amp; SEO<small>Websites, apps, Google Business, local SEO</small></span></a></div></div>
+      <div class="dd"><button type="button" aria-haspopup="true">Services <svg viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><div class="dd-menu"><a href="ads-strategy.html"><img src="assets/w_ig_diwali.jpg" alt=""><span><span class="n">01</span>Ads &amp; strategy<small>Meta &amp; Google ads, offers, plans</small></span></a><a href="photography-films.html"><img src="assets/w_bridal.jpg" alt=""><span><span class="n">02</span>Photography &amp; films<small>Weddings, functions, portraits</small></span></a><a href="video-reels.html"><img src="assets/w_chef.jpg" alt=""><span><span class="n">03</span>Video &amp; reels<small>Reels, brand films, doctor videos</small></span></a><a href="branding-social.html"><img src="assets/w_ig_calendar.jpg" alt=""><span><span class="n">04</span>Branding &amp; social<small>Branding, design, content calendar</small></span></a><a href="events-launches.html"><img src="assets/w_shreyas.jpg" alt=""><span><span class="n">05</span>Events &amp; launches<small>Movie promotions, store launches, events</small></span></a><a href="websites-seo.html"><img src="assets/w_pna_desk.jpg" alt=""><span><span class="n">06</span>Websites &amp; SEO<small>Websites, apps, Google Business, local SEO</small></span></a></div></div>
       <a href="index.html#work">Our work</a><a href="testimonials.html">Testimonials</a><a href="about.html">About</a><a href="contact.html">Contact</a>
     </nav>
     <div class="head-r">
@@ -135,7 +135,7 @@
 </nav>
 <main id="main">
 <section class="hA" id="hero" aria-labelledby="h1">
-  <img class="hA-img" id="hAimg" src="assets/hero_blue.jpg" alt="" aria-hidden="true">
+  <img class="hA-img" id="hAimg" src="assets/hero_blue_muted.jpg" alt="" aria-hidden="true">
   <div class="hA-shade" aria-hidden="true"></div>
   <canvas id="lp" aria-hidden="true"></canvas>
   <div class="hA-flash" id="hAflash" aria-hidden="true"></div>
@@ -179,7 +179,7 @@
       <div><span class="tag">What we do</span><h2 id="svcT">Six ways we <span class="serif">grow you.</span></h2></div>
       <a href="ads-strategy.html" class="pill">Explore services <svg><use href="#arrow"/></svg></a>
     </div>
-    <div class="svc"><a class="sv  rv" href="ads-strategy.html"><img src="assets/w_rapport.jpg" alt=""><span class="sv-pill"><b>01</b> Ads &amp; strategy</span><span class="sv-go"><svg><use href="#arrow"/></svg></span><span class="sv-t"><h3>Campaigns that <em>fill the store.</em></h3><p>Meta &amp; Google ads, offers, plans</p></span></a><a class="sv wide rv" href="photography-films.html"><img src="assets/w_ig_ceremony.jpg" alt=""><span class="sv-pill"><b>02</b> Photography &amp; films</span><span class="sv-go"><svg><use href="#arrow"/></svg></span><span class="sv-t"><h3>Weddings, <em>told like a film.</em></h3><p>Weddings, functions, portraits</p></span></a><a class="sv  rv" href="video-reels.html"><img src="assets/w_chef.jpg" alt=""><span class="sv-pill"><b>03</b> Video &amp; reels</span><span class="sv-go"><svg><use href="#arrow"/></svg></span><span class="sv-t"><h3>Reels that <em>stop the scroll.</em></h3><p>Reels, brand films, doctor videos</p></span></a><a class="sv  rv" href="branding-social.html"><img src="assets/w_ig_calendar.jpg" alt=""><span class="sv-pill"><b>04</b> Branding &amp; social</span><span class="sv-go"><svg><use href="#arrow"/></svg></span><span class="sv-t"><h3>Never wonder <em>what to post.</em></h3><p>Branding, design, content calendar</p></span></a><a class="sv  rv" href="events-launches.html"><img src="assets/w_shreyas.jpg" alt=""><span class="sv-pill"><b>05</b> Events &amp; launches</span><span class="sv-go"><svg><use href="#arrow"/></svg></span><span class="sv-t"><h3>Launches the <em>city talks about.</em></h3><p>Movie promotions, store launches, events</p></span></a><a class="sv web rv" href="websites-seo.html"><span class="sv-pill" style="position:absolute"><b>06</b> Websites &amp; SEO</span><span class="sv-go"><svg><use href="#arrow"/></svg></span><span class="sv-t" style="padding-top:44px"><h3>Found on Google. <em>Booked on WhatsApp.</em></h3><p>Websites, apps, Google Business, local SEO</p><span class="client">0866° · Sassynary · P&amp;A Table</span></span><div class="stack" aria-hidden="true"><div class="bw"><div class="bar"><i></i><i></i><i></i><span>sassynary.com</span></div><div class="scr" style="background-image:url(assets/w_sassy_desk.jpg)"></div></div><div class="bw"><div class="bar"><i></i><i></i><i></i><span>pnatable.com</span></div><div class="scr" style="background-image:url(assets/w_pna_desk.jpg)"></div></div><div class="bw"><div class="bar"><i></i><i></i><i></i><span>0866.in</span></div><div class="scr" style="background-image:url(assets/w_0866_desk.jpg)"></div></div></div></a></div>
+    <div class="svc"><a class="sv rv" href="ads-strategy.html"><img src="assets/w_ig_diwali.jpg" alt=""><span class="sv-pill"><b>01</b> Ads &amp; strategy</span><span class="sv-go"><svg><use href="#arrow"/></svg></span><span class="sv-t"><h3>Campaigns that <em>fill the store.</em></h3><p>Meta &amp; Google ads, offers, plans</p></span></a><a class="sv rv" href="photography-films.html"><img src="assets/w_ig_ceremony.jpg" alt=""><span class="sv-pill"><b>02</b> Photography &amp; films</span><span class="sv-go"><svg><use href="#arrow"/></svg></span><span class="sv-t"><h3>Weddings, <em>told like a film.</em></h3><p>Weddings, functions, portraits</p></span></a><a class="sv rv" href="video-reels.html"><img src="assets/w_chef.jpg" alt=""><span class="sv-pill"><b>03</b> Video &amp; reels</span><span class="sv-go"><svg><use href="#arrow"/></svg></span><span class="sv-t"><h3>Reels that <em>stop the scroll.</em></h3><p>Reels, brand films, doctor videos</p></span></a><a class="sv rv" href="branding-social.html"><img src="assets/w_ig_calendar.jpg" alt=""><span class="sv-pill"><b>04</b> Branding &amp; social</span><span class="sv-go"><svg><use href="#arrow"/></svg></span><span class="sv-t"><h3>Never wonder <em>what to post.</em></h3><p>Branding, design, content calendar</p></span></a><a class="sv rv" href="events-launches.html"><img src="assets/w_shreyas.jpg" alt=""><span class="sv-pill"><b>05</b> Events &amp; launches</span><span class="sv-go"><svg><use href="#arrow"/></svg></span><span class="sv-t"><h3>Launches the <em>city talks about.</em></h3><p>Movie promotions, store launches, events</p></span></a><a class="sv rv" href="websites-seo.html"><img src="assets/w_0866_desk.jpg" alt="" style="object-position:top"><span class="sv-pill"><b>06</b> Websites &amp; SEO</span><span class="sv-go"><svg><use href="#arrow"/></svg></span><span class="sv-t"><h3>Found on Google. <em>Booked on WhatsApp.</em></h3><p>Websites, apps, Google Business, local SEO</p></span></a></div>
   </div>
 </section>
 <section class="sec" id="work" aria-labelledby="workT" style="padding-top:0">
@@ -192,17 +192,18 @@
       <button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="weddings">Weddings</button><button aria-pressed="false" data-f="health">Healthcare</button><button aria-pressed="false" data-f="food">Food &amp; cafés</button><button aria-pressed="false" data-f="retail">Retail</button><button aria-pressed="false" data-f="events">Events &amp; film</button><button aria-pressed="false" data-f="brand">Brand shoots</button>
     </div>
     <div class="work" id="workGrid"><a class="wk rv tall" href="work.html" data-ind="weddings" data-feat><img src="assets/w_ig_wedding.jpg" alt="Bride and groom exchanging garlands"><span class="ind-tag">Weddings</span><span class="cap"><small>Shooting Stars Films</small><b>A wedding told like a film</b></span></a><a class="wk rv tall" href="work.html" data-ind="retail" data-feat><img src="assets/w_rapport.jpg" alt="Rapport store promotion reel"><span class="ind-tag">Retail</span><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 4l14 8-14 8z"/></svg></span><span class="cap"><small>Rapport Shoes &amp; Accessories</small><b>Flat 60% off: the store promo reel</b></span></a><a class="wk rv " href="https://www.instagram.com/reel/DaXpjSng9n4/" data-ind="events" data-feat><img src="assets/w_shreyas.jpg" alt="Actors on stage at a Shreyas Media movie promotion event"><span class="ind-tag">Events &amp; film</span><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 4l14 8-14 8z"/></svg></span><span class="cap"><small>Shreyas Media</small><b>Movie promotion event</b></span></a><a class="wk rv " href="work.html" data-ind="health" data-feat><img src="assets/w_doctor.jpg" alt="Doctor explaining LASIK on camera"><span class="ind-tag">Healthcare</span><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 4l14 8-14 8z"/></svg></span><span class="cap"><small>Eye hospital</small><b>Doctor talk: is LASIK right for you?</b></span></a><a class="wk rv " href="work.html" data-ind="food" data-feat><img src="assets/w_chef.jpg" alt="Chef pouring sauce in a restaurant kitchen"><span class="ind-tag">Food &amp; cafés</span><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 4l14 8-14 8z"/></svg></span><span class="cap"><small>Restaurant kitchen</small><b>The reel that makes you hungry</b></span></a><a class="wk rv wide" href="https://www.instagram.com/p/DerXr-dgfj-/" data-ind="weddings" data-feat><img src="assets/w_bridal.jpg" alt="Bride in a yellow saree against a curtain"><span class="ind-tag">Weddings</span><span class="cap"><small>Time and Tales · Eluru</small><b>Bridal portrait</b></span></a><a class="wk rv " href="https://www.instagram.com/reel/DWWQ69ykytz/" data-ind="brand" data-feat><img src="assets/w_charminar.jpg" alt="Two women walking towards Charminar"><span class="ind-tag">Brand shoots</span><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 4l14 8-14 8z"/></svg></span><span class="cap"><small>Hyderabad</small><b>Model shoot at Charminar</b></span></a><a class="wk rv " href="work.html" data-ind="weddings" data-feat><img src="assets/w_ig_couple.jpg" alt="Couple smiling at each other in a garden"><span class="ind-tag">Weddings</span><span class="cap"><small>Shooting Stars Films</small><b>Pre-wedding shoot</b></span></a><a class="wk rv " href="work.html" data-ind="weddings"><img src="assets/w_ig_ceremony.jpg" alt="Two women in silk sarees at a traditional ceremony"><span class="ind-tag">Weddings</span><span class="cap"><small>Shooting Stars Films</small><b>Family function</b></span></a><a class="wk rv wide" href="work.html" data-ind="events"><img src="assets/w_ig_team.jpg" alt="Group photo at a corporate event"><span class="ind-tag">Events &amp; film</span><span class="cap"><small>Corporate</small><b>Event coverage</b></span></a><a class="wk rv " href="work.html" data-ind="food" data-feat><img src="assets/w_ig_bts.jpg" alt="Our crew shooting food in a café kitchen"><span class="ind-tag">Food &amp; cafés</span><span class="cap"><small>Behind the scenes</small><b>Café shoot, lights and all</b></span></a></div>
-    <div class="work-foot"><p>Hospitals, cafés, retail, wellness, weddings and more, across Vijayawada, Hyderabad, Vizag and Bangalore.</p><div><a href="industries.html" class="pill">Industries we serve <svg><use href="#arrow"/></svg></a><a href="https://www.instagram.com/shootingstars_films/" class="pill">More on Instagram <svg><use href="#arrow"/></svg></a></div></div>
+    <div class="work-foot"><p>Hospitals, cafés, retail, wellness, weddings and more, across Vijayawada, Hyderabad, Vizag and Bangalore.</p><div><a href="industries.html" class="pill">Industries we serve <svg><use href="#arrow"/></svg></a><a href="https://www.instagram.com/shootingstars_films/" class="pill">More on Instagram <svg><use href="#arrow"/></svg></a><a class="wk rv" data-ind="brand" data-pool href="https://www.instagram.com/shootingstars_marketinglabs/"><img src="assets/w_ig_diwali.jpg" alt="Diwali campaign: move your business online"><span class="ind-tag">Campaigns</span><span class="cap"><small>Shooting Stars</small><b>Diwali campaign: move your business online</b></span></a><a class="wk rv" data-ind="food" data-pool href="https://www.instagram.com/shootingstars_marketinglabs/"><img src="assets/w_ig_bts.jpg" alt="Lights, camera, food"><span class="ind-tag">Behind the scenes</span><span class="cap"><small>Café shoot</small><b>Lights, camera, food</b></span></a><a class="wk rv" data-ind="brand" data-pool href="https://www.instagram.com/shootingstars_marketinglabs/"><img src="assets/w_ig_calendar.jpg" alt="A post from our own calendar"><span class="ind-tag">Social media</span><span class="cap"><small>Shooting Stars</small><b>A post from our own calendar</b></span></a><a class="wk rv" data-ind="weddings" data-pool href="https://www.instagram.com/shootingstars_films/"><img src="assets/w_ig_couple.jpg" alt="Pre-wedding shoot"><span class="ind-tag">Weddings</span><span class="cap"><small>Shooting Stars Films</small><b>Pre-wedding shoot</b></span></a><a class="wk rv" data-ind="weddings" data-pool href="https://www.instagram.com/shootingstars_films/"><img src="assets/w_ig_ceremony.jpg" alt="Family function"><span class="ind-tag">Functions</span><span class="cap"><small>Shooting Stars Films</small><b>Family function</b></span></a><a class="wk rv" data-ind="events" data-pool href="https://www.instagram.com/shootingstars_films/"><img src="assets/w_ig_team.jpg" alt="Event coverage"><span class="ind-tag">Events</span><span class="cap"><small>Corporate</small><b>Event coverage</b></span></a></div></div>
   </div>
 </section><section class="sec" id="strategy-call" aria-labelledby="formT" style="padding-top:0">
   <div class="wrap">
     <div class="cta rv">
       <div><h2 id="formT">Ready to <span class="serif">grow?</span></h2><p>Book a strategy call. We look at your business and suggest what to do next.</p></div>
-      <form class="js-form" novalidate>
-        <label class="f">Your name *<input required autocomplete="name"></label>
-        <label class="f">Phone or WhatsApp *<input type="tel" inputmode="tel" required autocomplete="tel"></label>
+      <form class="js-form" novalidate data-kind="Strategy call">
+        <label class="f">Your name *<input name="name" required autocomplete="name"></label>
+        <label class="f">Phone or WhatsApp *<input name="phone" type="tel" inputmode="tel" required autocomplete="tel"></label>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button class="btn" type="submit">Book my call <span class="ar"><svg><use href="#arrow"/></svg></span></button>
-        <label class="chk"><input type="checkbox" required> You may contact me about this request (<a href="privacy.html" class="lnk" style="border-width:1px">privacy</a>).</label>
+        <label class="chk"><input type="checkbox" name="consent" required> You may contact me about this request (<a href="privacy.html" class="lnk" style="border-width:1px">privacy</a>).</label>
         <p class="form-msg" role="status"></p>
       </form>
     </div>
@@ -217,11 +218,12 @@
       <div><h4>Company</h4><a href="index.html#work">Our work</a><a href="testimonials.html">Testimonials</a><a href="about.html">About us</a><a href="careers.html">Careers</a><a href="contact.html">Contact us</a></div>
       <div><h4>Contact</h4><p style="margin:0 0 8px">Vijayawada · Hyderabad · Vizag · Bangalore</p><a href="https://www.instagram.com/shootingstars_films/">Instagram · Films</a><a href="https://www.instagram.com/shootingstars_marketinglabs/">Instagram · Marketing</a></div>
     </div>
-    <div class="foot-b"><span>© 2026 Shooting Stars Media Pvt. Ltd.</span><span><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Booking Policy</a></span></div>
+    <div class="foot-b"><span>© 2026 Shooting Stars Media Pvt. Ltd.</span><span><a href="privacy.html">Privacy Policy</a> <a href="terms.html">Terms &amp; Booking Policy</a></span></div>
   </div>
 </footer>
 <script src="assets/site.js"></script>
 <script src="assets/silver.js"></script>
+<script src="assets/meteors.js"></script>
 <script>
 (function(){
 var hero=document.getElementById('hero'),cv=document.getElementById('lp'),ctx=cv.getContext('2d');
@@ -236,7 +238,7 @@ var W=0,H=0,DPR=1;
 function size(){var r=hero.getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
 size();if(window.ResizeObserver)new ResizeObserver(size).observe(hero);else addEventListener('resize',size);
 
-var PAL=[[60,105,255],[50,200,255],[105,95,255],[90,150,255]];
+var PAL=[[96,119,196],[88,165,193],[130,125,207],[121,152,205]];
 var strokes=[],sparks=[],cur=null,drag=null,frames=[],palI=0,used=false,lastFlash=0,exposeStart=0,lastTouch=0;
 function pad(n){return(n<10?'0':'')+n}
 
@@ -285,13 +287,13 @@ function capture(n){
   var sc=Math.min(1,1000/W),oc=document.createElement('canvas');oc.width=Math.round(W*sc);oc.height=Math.round(H*sc);
   var o=oc.getContext('2d'),b=imgBox();
   try{o.drawImage(img,b.x*sc,b.y*sc,b.w*sc,b.h*sc)}catch(e){}
-  o.fillStyle='rgba(5,6,14,.45)';o.fillRect(0,0,oc.width,oc.height);
+  o.fillStyle='rgba(6,7,13,.45)';o.fillRect(0,0,oc.width,oc.height);
   o.globalCompositeOperation='lighter';o.drawImage(cv,0,0,oc.width,oc.height);
   o.globalCompositeOperation='source-over';o.fillStyle='rgba(255,255,255,.85)';o.font='600 '+Math.round(15*Math.max(1,sc*1.4))+'px "JetBrains Mono",monospace';
   o.fillText('✦ SHOOTING STARS · STAR '+pad(n),22,oc.height-22);
   try{return oc.toDataURL('image/jpeg',.85)}catch(e){
     var o2c=document.createElement('canvas');o2c.width=oc.width;o2c.height=oc.height;var o2=o2c.getContext('2d');
-    o2.fillStyle='#070a1c';o2.fillRect(0,0,o2c.width,o2c.height);o2.globalCompositeOperation='lighter';o2.drawImage(cv,0,0,o2c.width,o2c.height);return o2c.toDataURL('image/jpeg',.85)}
+    o2.fillStyle='#0A0C19';o2.fillRect(0,0,o2c.width,o2c.height);o2.globalCompositeOperation='lighter';o2.drawImage(cv,0,0,o2c.width,o2c.height);return o2c.toDataURL('image/jpeg',.85)}
 }
 function fly(src,n){
   var hr=hero.getBoundingClientRect(),cs=getComputedStyle(review),ts=getComputedStyle(thumb);
