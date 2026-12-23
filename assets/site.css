@@ -3,7 +3,7 @@
   --night:#090D25;--navy:#0D1538;--ink:#111218;--cream:#F6F4EF;--cream2:#EEEAE2;--line:rgba(17,18,24,.1);--muted:#64636B;
   --blue:#4958BC;--blue-hi:#7285CB;--blue-ice:#B9C5E5;--blue-deep:#414B94;--blue-soft:#E9ECF7;--glow:rgba(73,88,188,.6);
   --grad:linear-gradient(135deg,#6D84C9 0%,#4854AC 100%);--deep:linear-gradient(135deg,#4E5FBD 0%,#444F9A 48%,#2E356D 100%);
-  --sans:'Manrope',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --sans:'Plus Jakarta Sans',system-ui,sans-serif;--serif:var(--sans);--mono:'JetBrains Mono',ui-monospace,monospace;
   --ease:cubic-bezier(.2,.7,.1,1);
 }
 *{box-sizing:border-box}
@@ -411,3 +411,11 @@ footer{border-top:1px solid var(--line);padding:60px 0 34px;font-size:15px}
 .hcards.pin .hc-view{overflow:visible}
 @media (max-width:899px){.hc-hint{display:none}.hc-bar{display:none}}
 .hcards.pin .hc-pin{padding-top:84px;box-sizing:border-box}
+/* change 15 (23 Dec): one typeface per sentence. Emphasis is the same font (Plus Jakarta Sans) in italic, never a second face. */
+.serif,h1 .serif,h2 .serif,h3 .serif{font-family:inherit;font-style:italic;font-weight:inherit;letter-spacing:-.035em}
+.hA h1 .hA-serif{font-family:inherit;font-style:italic;font-weight:800;font-size:1em;letter-spacing:-.05em;line-height:.95;padding-right:.06em}
+.sv h3 em,.ph h1 em{font-style:italic}
+.tcard .qmark{font-family:var(--sans);font-weight:800}
+/* change 16 (23 Dec): emphasis keeps the sentence's own colour. Only the italic (same font, same weight) marks it. */
+.serif,h1 .serif,h2 .serif,h3 .serif,.cta h2 .serif,.proc h2 .serif,.sv h3 em,.sv.solid h3 em,.sv.web h3 em,.ph h1 em,h1 em,h2 em,h3 em{color:inherit!important;text-shadow:none!important;background:none!important;-webkit-text-fill-color:currentColor!important;padding:0!important}
+.hA h1 .hA-serif{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important;color:inherit!important;filter:none!important;padding-right:.06em!important}
