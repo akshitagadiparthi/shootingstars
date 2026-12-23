@@ -86,3 +86,36 @@
       requestAnimationFrame(function(){requestAnimationFrame(function(){a.classList.remove('wk-in')})})},340);
   },3400);
 })();
+
+/* change 13 (23 Dec): horizontal cards. On desktop the section holds still and scrolling slides the cards. */
+(function(){
+  var sec=document.querySelector('.hcards'); if(!sec)return;
+  var pin=sec.querySelector('.hc-pin'),view=sec.querySelector('.hc-view'),track=sec.querySelector('.hc-track'),bar=sec.querySelector('.hc-bar span');
+  var wide=matchMedia('(min-width:900px)'),still=matchMedia('(prefers-reduced-motion: reduce)'),dist=0,raf=0;
+  function setup(){
+    if(!wide.matches||still.matches){sec.classList.remove('pin');sec.style.height='';track.style.transform='';return}
+    sec.classList.add('pin');
+    dist=Math.max(0,track.scrollWidth-view.clientWidth);
+    sec.style.height=(innerHeight+dist)+'px';
+    update();
+  }
+  function update(){
+    raf=0; if(!sec.classList.contains('pin'))return;
+    var r=sec.getBoundingClientRect(),span=r.height-innerHeight,p=span>0?Math.min(1,Math.max(0,-r.top/span)):0;
+    track.style.transform='translate3d('+(-p*dist).toFixed(1)+'px,0,0)';
+    if(bar)bar.style.transform='scaleX('+p.toFixed(4)+')';
+  }
+  addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(update)},{passive:true});
+  addEventListener('resize',setup); wide.addEventListener('change',setup); still.addEventListener('change',setup);
+  addEventListener('load',setup); setup();
+  /* keyboard: tabbing to a card scrolls the page so that card slides into view */
+  track.addEventListener('focusin',function(e){
+    if(!sec.classList.contains('pin'))return;
+    var li=e.target.closest('li'); if(!li)return;
+    var target=Math.min(dist,Math.max(0,li.offsetLeft-view.clientWidth*0.1));
+    var top=sec.getBoundingClientRect().top+scrollY;
+    scrollTo({top:top+(dist?target/dist*(sec.offsetHeight-innerHeight):0),behavior:'instant'});
+  });
+  /* swipe row on phones: the bar follows the swipe */
+  view.addEventListener('scroll',function(){if(sec.classList.contains('pin')||!bar)return;var m=view.scrollWidth-view.clientWidth;bar.style.transform='scaleX('+(m>0?view.scrollLeft/m:0)+')'},{passive:true});
+})();
